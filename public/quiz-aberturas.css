@@ -192,7 +192,7 @@ body:has(#reveal.cinema:not([hidden])) .site-bar {
 .poster-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .poster-status button { min-height: 32px; padding: 4px 10px; font-size: .82rem; }
 
-/* Reveal stinger: only transforms and opacity change during the animation.
+/* Reveal stinger: movement uses only transforms and opacity.
    Everything is drawn in CSS or taken from the already decoded round covers. */
 .opening-stinger {
   position: fixed; inset: 0; z-index: 100;
@@ -246,23 +246,32 @@ body:has(#reveal.cinema:not([hidden])) .site-bar {
 .stinger-card {
   --from-x: 0px; --from-y: 20px; --from-scale: .82;
   position: relative; width: clamp(132px, min(36vw, 31dvh), 218px);
-  aspect-ratio: 2 / 3; perspective: 850px;
-  flex: none;
+  aspect-ratio: 2 / 3; flex: none;
 }
 .opening-stinger.active .stinger-card { animation: stinger-card-enter 380ms cubic-bezier(.16,1,.28,1) both; }
 .stinger-flip {
-  position: absolute; inset: 0; transform-style: preserve-3d;
-  transform: rotateY(0deg); transition: transform 380ms cubic-bezier(.42,0,.2,1);
+  position: absolute; inset: 0;
+  transform: scaleX(1); transform-origin: center;
+  transition: transform 180ms cubic-bezier(.44,0,.79,.45);
 }
-.opening-stinger.flipped .stinger-flip { transform: rotateY(180deg); }
+/* Compress the chosen card toward its edge, exchange the face at the midpoint,
+   and expand the answer. Explicit face visibility avoids browser 3D compositing
+   problems and prevents the old poster from appearing with the new title. */
+.opening-stinger.flipped .stinger-flip { transform: scaleX(.045) skewY(-2deg); }
+.opening-stinger.flipped.resolved .stinger-flip {
+  transform: scaleX(1); transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.18,.68,.22,1);
+}
 .stinger-face {
   position: absolute; inset: 0; display:grid; place-items:center;
   overflow: hidden; border-radius: 14px; border: 3px solid #ffb457;
   background: linear-gradient(135deg, #345642, #161e17 65%, #42301d);
   box-shadow: 0 18px 38px #0008, 0 0 0 6px #f0ffe70b;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
-.stinger-back { transform: rotateY(180deg); border-color: var(--hit); }
+.stinger-front { visibility:visible; }
+.stinger-back { visibility:hidden; border-color:var(--hit); }
+.opening-stinger.resolved .stinger-front { visibility:hidden; }
+.opening-stinger.resolved .stinger-back { visibility:visible; }
 .stinger-face img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .stinger-face span { padding: 12px; color: var(--ink); font: 800 clamp(.92rem, 2.2vw, 1.25rem)/1.2 "Outfit", sans-serif; }
 .stinger-mark {
