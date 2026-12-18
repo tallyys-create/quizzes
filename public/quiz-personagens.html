@@ -10,10 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="quiz-aberturas.css?v=3">
-  <link rel="stylesheet" href="quiz-personagens.css?v=2">
-  <script src="quiz-personagens.js?v=4" type="module"></script>
-<link rel="stylesheet" href="tema.css?v=1">
-<script src="tema.js?v=1"></script>
+  <link rel="stylesheet" href="quiz-personagens.css?v=3">
+  <script src="quiz-personagens.js?v=5" type="module"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -45,6 +43,7 @@
           <label for="player-name">Nome ou apelido <span>(opcional)</span></label>
           <input id="player-name" name="player" type="text" maxlength="40" placeholder="Como você quer aparecer no placar?" autocomplete="nickname">
           <button class="primary" id="start" type="submit">▶ Jogar</button>
+          <p id="start-load-status" class="load-status" role="status" hidden></p>
         </form>
       </div>
     </section>
@@ -81,6 +80,7 @@
           </div>
           <p id="picked"></p>
           <button class="primary" id="next-round"></button>
+          <p id="next-load-status" class="load-status" role="status" hidden></p>
         </div>
       </div>
     </section>

@@ -3,6 +3,8 @@ import shows from "./personagens.js?v=4";
 const $ = id => document.getElementById(id);
 const screens = ["welcome","question","results"];
 let screen, scoreFile, scoreImageUrl, playerName, correctCount, questions, current, selected, revealed;
+let loadingRound = false;
+const preparedRounds = new Map();
 
 const folder = "assets/quizzes/personagens/";
 function showScreen(id, heading) {
@@ -293,24 +295,113 @@ viewer.onclose = () => large.removeAttribute("src");
 function updateScore(){
   $("live-score").textContent=correctCount+(correctCount===1?" acerto":" acertos");
 }
-function startRound(){
-  const round=questions[current];
-  revealed=false;
-  choose(null);
-  $("answer").hidden=true;
-  $("play").hidden=false;
-  $("round-label").textContent="Pergunta "+(current+1)+" de "+questions.length;
-  $("round-progress").max=questions.length;
-  $("round-progress").value=current+1;
-  updateScore();
-  $("flip").classList.remove("turned");
-  $("hint").src=folder+"0-"+round.id+(round.id<=4?".png":".webp");
-  $("hint").alt="Pista: "+round.detail;
-  $("full").src=folder+"1-"+round.id+(round.id<=4?".png":".webp");
-  $("full").setAttribute("aria-hidden","true");
-  $("hint").removeAttribute("aria-hidden");
-  options(shuffle(round.options));
-  showScreen("question","question-title");
+// Keep the active pair and the next two rounds loaded and decoded. Each
+// image node is prepared outside the visible scene; no existing src is swapped.
+const imagePath=(round, side)=>folder+side+"-"+round.id+(round.id<=4?".png":".webp");
+const coverPath=round=>"assets/series/"+round.options[0].show.id+"/poster.webp";
+
+function loadPhoto(url){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.decoding="async";
+    let settled=false;
+    const finish=(error)=>{
+      if(settled)return;
+      settled=true;
+      clearTimeout(timer);
+      img.onload=img.onerror=null;
+      if(error) reject(error); else resolve(img);
+    };
+    const timer=setTimeout(()=>finish(new Error("Tempo de carregamento excedido")),20000);
+    img.onload=async()=>{
+      try{if(img.decode)await img.decode()}catch(error){
+        if(!img.naturalWidth){finish(error);return;}
+      }
+      finish(img.naturalWidth?null:new Error("Imagem inválida"));
+    };
+    img.onerror=()=>finish(new Error("Não foi possível carregar "+url));
+    img.src=url;
+  });
+}
+
+function preloadRound(round){
+  if(!preparedRounds.has(round.id)){
+    const task=Promise.all([
+      loadPhoto(imagePath(round,0)),
+      loadPhoto(imagePath(round,1)),
+      loadPhoto(coverPath(round)).catch(()=>null)
+    ]).then(([hint,full,cover])=>({hint,full,cover}));
+    preparedRounds.set(round.id,task);
+    // A failure can be retried by clicking the same button again.
+    task.catch(()=>{if(preparedRounds.get(round.id)===task)preparedRounds.delete(round.id)});
+  }
+  return preparedRounds.get(round.id);
+}
+function warmUpcoming(index){
+  for(const round of questions.slice(index+1,index+3))preloadRound(round).catch(()=>{});
+}
+function prepareGame(){
+  preparedRounds.clear();
+  questions=shuffle(rounds);
+  const order=questions;
+  preloadRound(order[0]).then(()=>{if(questions===order)warmUpcoming(0)}).catch(()=>{});
+}
+
+function installRound(round, photos){
+  const {hint,full,cover}=photos;
+  hint.id="hint";
+  hint.alt="Pista: "+round.detail;
+  full.id="full";
+  full.alt="";
+  full.setAttribute("aria-hidden","true");
+  const poster=cover||document.createElement("img");
+  poster.id="cover";
+  poster.alt=cover?"Pôster de "+round.options[0].show.title:"";
+  poster.hidden=!cover;
+  // Reset the turn without animation, then replace both decoded faces together.
+  const flip=$("flip");
+  flip.classList.remove("turned");
+  flip.replaceChildren(hint,full);
+  $("cover").replaceWith(poster);
+}
+
+async function startRound(index, button){
+  if(loadingRound)return;
+  const round=questions[index];
+  loadingRound=true;
+  const previousText=button.textContent;
+  const status=button.id==="start"?$("start-load-status"):$("next-load-status");
+  button.disabled=true;
+  button.setAttribute("aria-busy","true");
+  button.textContent=index===0?"Carregando imagens…":"Preparando próxima pergunta…";
+  status.hidden=true;
+  try{
+    const photos=await preloadRound(round);
+    current=index;
+    revealed=false;
+    choose(null);
+    $("answer").hidden=true;
+    $("play").hidden=false;
+    $("round-label").textContent="Pergunta "+(current+1)+" de "+questions.length;
+    $("round-progress").max=questions.length;
+    $("round-progress").value=current+1;
+    updateScore();
+    installRound(round,photos);
+    options(shuffle(round.options));
+    showScreen("question","question-title");
+    // Drop previous rounds and keep a small, rolling prefetch window.
+    const keep=new Set(questions.slice(current,current+3).map(item=>item.id));
+    for(const key of preparedRounds.keys())if(!keep.has(key))preparedRounds.delete(key);
+    warmUpcoming(current);
+  }catch{
+    status.textContent="Não foi possível carregar as imagens. Tente novamente.";
+    status.hidden=false;
+  }finally{
+    button.disabled=false;
+    button.removeAttribute("aria-busy");
+    button.textContent=previousText;
+    loadingRound=false;
+  }
 }
 
 function reveal(guess){
@@ -330,8 +421,6 @@ function reveal(guess){
   $("verdict").textContent=success?"✓ Você acertou!":guess?"Você errou!":"Você passou";
   $("reveal-title").textContent=right.name;
   $("series").textContent=right.show.title;
-  $("cover").src="assets/series/"+right.show.id+"/poster.webp";
-  $("cover").alt="Pôster de "+right.show.title;
   $("picked").textContent=guess?"Sua escolha: "+guess.label:"Você deixou esta pergunta em branco.";
   $("next-round").textContent=current+1===questions.length?"Ver resultado →":"Próxima pergunta →";
   window.scrollTo(0,0);
@@ -339,16 +428,21 @@ function reveal(guess){
 }
 $("confirm").onclick=()=>{if(selected) reveal(selected)};
 $("skip").onclick=()=>reveal(null);
-$("next-round").onclick=()=>{if(++current<questions.length) startRound();else showResults()};
+$("next-round").onclick=()=>{
+  if(loadingRound||!revealed)return;
+  if(current+1<questions.length)startRound(current+1,$("next-round"));
+  else showResults();
+};
 $("start-form").onsubmit=e=>{
   e.preventDefault();
   playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();
-  questions=shuffle(rounds);
-  current=correctCount=0;
-  startRound();
+  if(loadingRound)return;
+  correctCount=0;
+  startRound(0,$("start"));
 };
 $("round-count").textContent=rounds.length+" perguntas · 8 alternativas";
-$("restart").onclick=()=>{clearScoreCard();showScreen("welcome","welcome-title")};
+$("restart").onclick=()=>{clearScoreCard();prepareGame();showScreen("welcome","welcome-title")};
+prepareGame();
 $("share").onclick=shareScore;
 
 function clearScoreCard() {
