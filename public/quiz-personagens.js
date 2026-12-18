@@ -1,4 +1,4 @@
-import shows from "./personagens.js?v=4";
+import shows from "./personagens.js?v=5";
 
 const $ = id => document.getElementById(id);
 const screens = ["welcome","question","results"];
@@ -29,7 +29,6 @@ const catalog = shows.flatMap(show => show.names.map(entry => {
 }));
 
 // A primeira opção é a resposta. As outras sete são alternativas.
-// Nº 6 (Cassandra) aguardando imagem de revelação correta.
 const rounds = [
   [
     1,
@@ -90,6 +89,18 @@ const rounds = [
     "Ámbar Smith",
     "Chiara Callegri",
     "Camila Torres"
+  ],
+  [
+    6,
+    "olhos",
+    "Cassandra Schmitt",
+    "Lorelai Gilmore",
+    "Katherine Pierce",
+    "Clara Oswald",
+    "Regina Mills",
+    "Mary Margaret",
+    "Lydia Beaufort",
+    "Elena Gilbert"
   ],
   [
     7,

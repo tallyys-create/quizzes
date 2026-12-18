@@ -95,7 +95,7 @@ export default [
       "Cassandra Netflix"
     ],
     "names": [
-      "Cassandra",
+      "Cassandra Schmitt|Cassandra",
       "Samira",
       "David",
       "Fynn",
