@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111812">
+  <meta name="description" content="Reconheça as aberturas das séries vistas nas lives do AllanWoodTV.">
+  <title>Aberturas de Séries · Quizzes AllanWoodTV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="quiz-aberturas.css?v=4">
+  <script src="quiz-aberturas.js?v=11" type="module"></script>
+<link rel="stylesheet" href="tema.css?v=1">
+<script src="tema.js?v=1"></script>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="back" href="./">‹ Quizzes</a>
+    <a class="brand" href="./" aria-label="Início dos quizzes AllanWoodTV">
+      <img src="assets/interface/allan-hero.webp" alt="" width="34" height="34">
+      <span>ALLAN<span>WOOD</span>TV</span>
+    </a>
+    <button class="quiet fullscreen" id="fullscreen" type="button" hidden>⛶ <span>Tela cheia</span></button>
+  </header>
+
+  <main id="game">
+    <section class="screen welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-title">
+        <p class="eyebrow">Quizzes AllanWoodTV</p>
+        <h1 id="welcome-title" tabindex="-1">Aberturas<br>de <em>Séries</em></h1>
+        <p class="subtitle">Vistas na live</p>
+        <div class="wave" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="rules panel">
+        <p class="eyebrow" id="round-count">Quizzes AllanWoodTV</p>
+        <h2>Como jogar</h2>
+        <ol>
+          <li>Escolha quantos segundos quer ouvir e tente reconhecer a abertura.</li>
+          <li>Repita o trecho ou ouça uma pista mais longa. Sua pontuação vale pelo maior trecho ouvido na rodada.</li>
+          <li>Escolha entre as oito séries, confirme e assista à abertura revelada.</li>
+        </ol>
+        <dl class="score-key" id="score-key" aria-label="Pontos por duração"></dl>
+        <p id="load-message" role="status">Carregando as rodadas…</p>
+        <form id="start-form" class="start-form">
+          <label for="player-name">Nome ou apelido <span>(opcional)</span></label>
+          <input id="player-name" name="player" type="text" maxlength="40" placeholder="Como você quer aparecer no placar?" autocomplete="nickname">
+          <button class="primary" id="start" type="submit" disabled>▶ Jogar</button>
+        </form>
+        <button class="quiet" id="retry" type="button" hidden>Tentar carregar novamente</button>
+      </div>
+    </section>
+
+    <section class="screen" id="question" aria-labelledby="question-title" hidden>
+      <div class="round-info">
+        <p id="round-label"></p>
+        <p id="live-score">0 pts</p>
+      </div>
+      <progress id="round-progress" value="1" max="1" aria-label="Rodada do quiz"></progress>
+      <div class="listen panel">
+        <div>
+          <p class="eyebrow">A pista</p>
+          <h2 id="question-title" tabindex="-1">Qual é a abertura?</h2>
+          <p id="point-status" class="muted"></p>
+        </div>
+        <div class="listen-controls">
+          <div id="durations" class="durations" aria-label="Duração do trecho"></div>
+          <button id="repeat" class="quiet" type="button" disabled>↻ Repetir trecho</button>
+        </div>
+        <div class="audio-state">
+          <progress id="audio-progress" value="0" max="1" aria-label="Reprodução do trecho"></progress>
+          <p id="audio-status" class="muted" role="status"></p>
+        </div>
+      </div>
+
+      <div class="answers" aria-labelledby="choices-title">
+        <h3 id="choices-title">Escolha a série</h3>
+        <div id="posters" class="posters" role="group" aria-labelledby="choices-title"></div>
+      </div>
+      <div class="confirm">
+        <p id="selection" aria-live="polite">Nenhuma série selecionada.</p>
+        <button class="primary" id="confirm" type="button" disabled>Confirmar resposta →</button>
+      </div>
+    </section>
+
+    <section class="screen reveal" id="reveal" aria-labelledby="reveal-title" hidden>
+      <div class="reveal-copy">
+        <p class="eyebrow" id="verdict" role="status"></p>
+        <h2 id="reveal-title" tabindex="-1"></h2>
+        <p id="answer-detail" class="muted"></p>
+        <p id="earned" class="earned"></p>
+        <div class="reveal-actions">
+          <button id="next-round" class="primary" type="button">Próxima pergunta →</button>
+          <button id="display-mode" class="quiet" type="button">Vídeo ao fundo</button>
+        </div>
+      </div>
+      <div class="video-wrap">
+        <video id="opening" controls playsinline preload="metadata" aria-label="Vídeo da abertura revelada"></video>
+        <p id="video-status" class="muted" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="screen results" id="results" aria-labelledby="results-title" hidden>
+      <div class="panel result-copy">
+        <div class="result-summary">
+          <p class="eyebrow">Resultado final</p>
+          <h2 id="results-title" tabindex="-1">Seu placar</h2>
+          <p id="result-player" class="result-player" hidden></p>
+          <p id="total" class="total"></p>
+          <p id="accuracy" class="subtitle"></p>
+          <div class="result-actions">
+            <button id="share" class="primary" type="button" disabled>Compartilhar pontuação ↗</button>
+            <a id="download-score" class="quiet download-score" download="placar-allanwoodtv.png" hidden>↓ Baixar imagem</a>
+            <button id="restart" class="quiet" type="button">↻ Jogar de novo</button>
+          </div>
+          <p id="share-status" class="muted" role="status"></p>
+          <textarea id="share-copy" aria-label="Texto para copiar e compartilhar" readonly hidden></textarea>
+        </div>
+        <figure class="score-preview" id="score-preview" hidden>
+          <img id="score-image" width="1080" height="1080" alt="Cartão de pontuação para compartilhar">
+        </figure>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111812">
+  <meta name="description" content="Reconheça os personagens das séries da live por um detalhe da foto.">
+  <title>Acerte o Personagem pela Parte do Corpo · Quizzes AllanWoodTV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="quiz-aberturas.css?v=3">
+  <link rel="stylesheet" href="quiz-personagens.css?v=2">
+  <script src="quiz-personagens.js?v=4" type="module"></script>
+<link rel="stylesheet" href="tema.css?v=1">
+<script src="tema.js?v=1"></script>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="back" href="./">‹ Quizzes</a>
+    <a class="brand" href="./" aria-label="Início dos quizzes AllanWoodTV">
+      <img src="assets/interface/allan-hero.webp" alt="" width="34" height="34">
+      <span>ALLAN<span>WOOD</span>TV</span>
+    </a>
+    <button class="quiet fullscreen" id="fullscreen" type="button" hidden>⛶ <span>Tela cheia</span></button>
+  </header>
+
+  <main id="game">
+    <section class="screen welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-title">
+        <p class="eyebrow">Quizzes AllanWoodTV</p>
+        <h1 id="welcome-title" tabindex="-1">Acerte o<br><em>Personagem</em></h1>
+        <p class="subtitle">pela Parte do Corpo</p>
+        <div class="deck" aria-hidden="true"><img src="assets/quizzes/personagens/0-3.png" alt=""><img src="assets/quizzes/personagens/0-2.png" alt=""><img src="assets/quizzes/personagens/0-1.png" alt=""></div>
+      </div>
+      <div class="rules panel">
+        <p class="eyebrow" id="round-count">17 perguntas</p>
+        <h2>Como jogar</h2>
+        <ol>
+          <li>Observe a parte do corpo que ficou visível na foto.</li>
+          <li>Toque na foto para ampliar e escolha uma das oito alternativas.</li>
+          <li>Confirme para virar a carta. O placar mostra quantas você acertou.</li>
+        </ol>
+        <form id="start-form" class="start-form">
+          <label for="player-name">Nome ou apelido <span>(opcional)</span></label>
+          <input id="player-name" name="player" type="text" maxlength="40" placeholder="Como você quer aparecer no placar?" autocomplete="nickname">
+          <button class="primary" id="start" type="submit">▶ Jogar</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="question" aria-labelledby="question-title" hidden>
+      <div class="round-info">
+        <p id="round-label"></p>
+        <p id="live-score">0 acertos</p>
+      </div>
+      <progress id="round-progress" value="1" max="1" aria-label="Rodada do quiz"></progress>
+      <div class="stage">
+        <div class="photo"><div id="flip">
+          <img id="hint" alt="Pista visual">
+          <img id="full" alt="" aria-hidden="true">
+        </div>
+          <button id="expand" aria-haspopup="dialog" type="button">
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8 M10 6v8"/></svg>Ampliar</span>
+          </button>
+        </div>
+        <div id="play">
+          <h2 id="question-title" tabindex="-1">Quem é esse personagem?</h2>
+          <div id="choices"></div>
+          <div class="confirm">
+            <button class="quiet" id="skip">Não sei</button>
+            <button class="primary" id="confirm" disabled>Confirmar resposta →</button>
+          </div>
+        </div>
+        <div id="answer" hidden>
+          <p class="eyebrow" id="verdict" role="status"></p>
+          <div class="identity">
+            <img id="cover" alt="">
+            <div><h2 id="reveal-title" tabindex="-1"></h2>
+            <p id="series" class="subtitle"></p></div>
+          </div>
+          <p id="picked"></p>
+          <button class="primary" id="next-round"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen results" id="results" aria-labelledby="results-title" hidden>
+      <div class="panel result-copy">
+        <div class="result-summary">
+          <p class="eyebrow">Resultado final</p>
+          <h2 id="results-title" tabindex="-1">Seu placar</h2>
+          <p id="result-player" class="result-player" hidden></p>
+          <p id="total" class="total"></p>
+          <p id="accuracy" class="subtitle"></p>
+          <div class="result-actions">
+            <button id="share" class="primary" type="button" disabled>Compartilhar pontuação ↗</button>
+            <a id="download-score" class="quiet download-score" download="placar-allanwoodtv.png" hidden>↓ Baixar imagem</a>
+            <button id="restart" class="quiet" type="button">↻ Jogar de novo</button>
+          </div>
+          <p id="share-status" class="muted" role="status"></p>
+          <textarea id="share-copy" aria-label="Texto para copiar e compartilhar" readonly hidden></textarea>
+        </div>
+        <figure class="score-preview" id="score-preview" hidden>
+          <img id="score-image" width="1080" height="1080" alt="Cartão de pontuação para compartilhar">
+        </figure>
+      </div>
+    </section>
+  </main>
+  <dialog id="viewer" aria-label="Imagem ampliada">
+    <div class="tools">
+      <button class="quiet" id="zoom" aria-pressed="false">Zoom 2×</button>
+      <button class="primary" id="close-viewer" autofocus>Fechar ×</button>
+    </div>
+    <div id="viewport" tabindex="0" aria-label="Área da foto">
+      <img id="large-photo" alt="">
+    </div>
+  </dialog>
+</body>
+</html>

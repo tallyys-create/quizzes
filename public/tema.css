@@ -1,0 +1,115 @@
+/* O controle fica no cabeçalho para não cobrir as capas nem a área de arraste. */
+button.aw-theme{
+ display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;
+ border-radius:24px;padding:9px 15px;min-height:40px;white-space:nowrap;
+ font:800 13px/1.2 'DM Sans',system-ui,sans-serif;letter-spacing:.01em;
+ border:1px solid #f8d78589;color:#ffe5a4;background:linear-gradient(125deg,#352819,#1c1916);
+ box-shadow:inset 0 1px #fff1,0 3px 10px #0002;
+}
+button.aw-theme:hover{border-color:#ffe296;filter:brightness(1.15)}
+button.aw-theme:focus-visible{outline:3px solid #ffd677;outline-offset:3px}
+.page .top-label{margin-left:auto}
+main>button.aw-theme{float:right}
+.site-bar:has(.aw-theme){grid-template-columns:1fr auto 1fr auto}
+.site-bar .fullscreen[hidden]+.aw-theme{grid-column:4}
+.portal-return .aw-theme{order:5}
+.hero-welcome #welcomeTitle>.aw-normal{display:contents;color:inherit;background:none}
+html:not([data-aw-theme=premiacao]) .aw-awards,html[data-aw-theme=premiacao] .aw-normal{display:none!important}
+html[data-aw-theme=premiacao] .aw-awards{display:inline}
+@media(max-width:700px){
+ .page .top-label{display:none}
+ .page .top{gap:5px}
+ button.aw-theme{padding:8px 11px;font-size:12px;gap:4px}
+ .site-bar .aw-theme,.portal-return .aw-theme{width:40px;padding-inline:0}
+ .site-bar .aw-theme span,.portal-return .aw-theme span,.site-bar .fullscreen span{display:none}
+ .portal-return .aw-theme{order:0}
+ .portal-return :is(.viewer-name-label,.portal-signout){order:1}
+ .site-bar:has(.aw-theme){gap:5px;grid-template-columns:1fr auto auto auto;padding-inline:10px}
+ .site-bar .brand{font-size:clamp(10px,3vw,14px);gap:4px}
+}
+@media(max-width:410px){
+ .site-bar .brand img,.page .brand small{display:none}
+ .page .brand strong{font-size:14px}
+ .page .brand{gap:6px}
+ .page .brand-mark{flex-basis:36px;width:36px;height:36px}
+ .page .aw-theme{padding:7px 9px}
+}
+html[data-aw-theme=premiacao]{
+ --bg:#0c0b0f;--base:#0c0b0f;--fg:#fff8e9;--ink:#fff8e9;--white:#fff8e9;
+ --surface:#201c1b;--surface2:#2a2421;--panel:#211d1c;--muted:#cec4b5;
+ --green:#f3d590;--green2:#ffebaf;--orange:#eabb60;--orange2:#ffe4a4;
+ --edge:#e2c47d44;--border:#e2c47d44;--line:#e2c47d44;
+ --metal:linear-gradient(112deg,#be8739 0%,#ffe29c 19%,#fff4cc 31%,#e6b658 51%,#fbe4ab 72%,#c99244 98%);
+ --silk:linear-gradient(126deg,#29221d,#181619 65%,#211b19);
+ --rim:1px solid #dab16d70;
+ --serif:Georgia,'Times New Roman',serif;
+ background:var(--bg);
+}
+html[data-aw-theme=premiacao] body{
+ background:radial-gradient(ellipse at 80% 0,#82511b30,transparent 550px),radial-gradient(ellipse at 2% 22%,#94643818,transparent 45%),#0c0b0f!important;
+ color:#fff8e9;
+}
+html[data-aw-theme=premiacao] .backdrop{background:none!important}
+html[data-aw-theme=premiacao] button.aw-theme{background:#18171a;color:#ffebc0;border-color:#d3ae67}
+html[data-aw-theme=premiacao] :is(.brand-mark,.brandavatar,.site-bar .brand img){background:#1d1916;border-color:#edc271;box-shadow:0 0 0 3px #c0934924}
+html[data-aw-theme=premiacao] :is(.brand small,.brandsub,.top-label,.brand span span,.brand>span:not(.brand-mark):not(:has(strong)),.eyebrow,.caption-kicker,.tile-label,.portal-quiz .portal-quiz-action,.available-header small,.portal-return>span,.court-presenter,.stat-symbol,.stamp-stars,.court-signoff,.stat small,.court-eyebrow,.court-edition,.quick-label,.viewer-name-label,.dialog-head small,.court-float-star,.allanw-spark,.spark,.presenter-star,.court-stamp span,.gallery-count){color:#f2d394!important}
+html[data-aw-theme=premiacao] :is(.hero-welcome,.hero-court){
+ border:var(--rim)!important;border-radius:20px;
+ background:radial-gradient(ellipse 47% 115% at 79% 64%,#83531b85,transparent 85%),linear-gradient(112deg,#211b17,#100f13 41%,#1c1717)!important;
+ box-shadow:inset 0 0 0 6px #100e1026,inset 0 0 0 7px #f6d88d27,0 16px 42px #0006!important;
+}
+html[data-aw-theme=premiacao] .hero-welcome::before,html[data-aw-theme=premiacao] .hero-court::after{
+ background:url("gala.svg") right center/auto 100% no-repeat!important;mask-image:none;
+}
+html[data-aw-theme=premiacao] :is(.orb-green,.court-decor,.court-streak,.court-disc-inner){display:none!important}
+html[data-aw-theme=premiacao] :is(.allanw-orbit.orb-orange,.court-disc){
+ background:radial-gradient(circle at 50% 48%,#b68033 0%,#795025 49%,#3e2818 75%)!important;
+ border:2px solid #f3d392;box-shadow:0 0 0 6px #291e16,0 0 0 7px #ffde9080,0 0 0 15px #f4c56612,0 0 55px #edb24b45!important;
+}
+html[data-aw-theme=premiacao] .court-orbit{border-color:#efc97999!important}
+html[data-aw-theme=premiacao] :is(.court-stamp,.hero-allan-caption,.court-seal){background:#171316f5!important;color:#ffdf9d;border:var(--rim)!important;box-shadow:0 8px 22px #0005}
+html[data-aw-theme=premiacao] .hero-welcome #welcomeTitle>.aw-awards{
+ display:block;font:normal clamp(42px,6.3vw,78px)/.98 var(--serif);letter-spacing:-.055em;
+ color:#fff4da;background:none;
+}
+html[data-aw-theme=premiacao] #welcomeTitle .aw-awards span{letter-spacing:.045em}
+html[data-aw-theme=premiacao] :is(#welcomeTitle .aw-awards span,.hero-court h1 .title-color,.welcome h1 em,.total){
+ background:var(--metal)!important;background-clip:text!important;-webkit-background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+}
+html[data-aw-theme=premiacao] .hero-court h1 .title-mark{color:#ffda81;-webkit-text-fill-color:#ffda81}
+html[data-aw-theme=premiacao] :is(.hero-welcome p,.hero-court p,.tile p,.portal-quiz-copy>span,.hero-participants,.dialog-intro,.role small,.tier-description,.library-head p,.search-status,.court-info-line,footer,.court-tagline,.court-current,.muted){color:#ded4c6}
+html[data-aw-theme=premiacao] :is(.hero-participants>span:not(.hero-sep),.top-label,.court-live,.role-icon,.portal-return a,.portal-signout,.tile-art .poster,.duration,.quick-filter,.size-picker,.layout-picker,.portal-jump a){
+ background:#201b18;color:#ffe4a6;border-color:#dbb66566;
+}
+html[data-aw-theme=premiacao] :is(.spark,.hero-sep,footer b,.portal-quiz strong span,.tile h3 span,.role .arrow){color:#f3cd80!important}
+html[data-aw-theme=premiacao] :is(.available-header h2,.portal-quiz strong,.tile h3){font-family:var(--serif);font-weight:normal;letter-spacing:-.035em}
+html[data-aw-theme=premiacao] .available-header h2{font-size:clamp(26px,3vw,34px)}
+html[data-aw-theme=premiacao] .available-header h2:before{content:"✦";font:20px Georgia;color:#f5cd7d;margin-right:12px;vertical-align:middle}
+html[data-aw-theme=premiacao] :is(.tile,.portal-quiz,.panel,.library,.hero-court .stat,.pool,.court-stage,.tracks-dialog,.modal,dialog:not(#viewer):not(.lightbox),article,.role,.tier,.court-info,.court-media,.court-footer,.court-head,.court-memory,.court-verdict-menu,.track-preview,.gallery,.memo,.album-verdict,.info,.listen){
+ background:var(--silk)!important;border-color:#d1a45d59!important;
+}
+html[data-aw-theme=premiacao] :is(.tile,.portal-quiz){box-shadow:inset 0 1px #f5d49517,0 10px 30px #0003}
+html[data-aw-theme=premiacao] :is(.tile:hover,.portal-quiz:hover,.role:hover){border-color:#f9d189!important;box-shadow:0 6px 28px #fed68215}
+html[data-aw-theme=premiacao] .tile-series:after{background:linear-gradient(125deg,#daaf62,#4c331a)}
+html[data-aw-theme=premiacao] .film-art:before{border-color:#b788444f}
+html[data-aw-theme=premiacao] .film-art span{filter:grayscale(1) sepia(1) saturate(1.35)}
+html[data-aw-theme=premiacao] .tile-art .poster{background:linear-gradient(145deg,#b07c39,#302122)}
+html[data-aw-theme=premiacao] .tile-art .poster.alt{background:linear-gradient(145deg,#443125,#1a161b)}
+html[data-aw-theme=premiacao] :is(.tile-action,.portal-jump a:last-child,.button.primary,.primary,.btn.primary,.button.highlight,.court-primary,.quick-filter.active,.duration[aria-pressed=true],.signoff-line,.wave i,.portal-quiz-wave i,.live-dot){
+ background:var(--metal)!important;border-color:#f9db98!important;color:#221809!important;box-shadow:0 4px 18px #af7a2826;
+}
+html[data-aw-theme=premiacao] :is(input:not([type=color]):not([type=range]),select,textarea,.viewer-name-label input,.quiet,.court-carousel,.tracklist-trigger,.gallery-stage){
+ background:#141215;border-color:#e9c17657;color:#fff7e9;
+}
+html[data-aw-theme=premiacao] :is(#choices [aria-pressed=true],.card[aria-pressed=true],.tier-body.drag-over,.role:hover){
+ background:#45331e!important;border-color:#f7d78c!important;color:#fff0cc!important;box-shadow:inset 0 0 0 1px #f7d78c;
+}
+html[data-aw-theme=premiacao] :is(.welcome-title .eyebrow,.rules .eyebrow,.result-summary .eyebrow)::before{content:"✦ ";color:#ffe4a2}
+html[data-aw-theme=premiacao] .welcome-title::after{content:"MELHORES DO ANO   ✦   2026";display:block;margin-top:28px;color:#ddbf81;font:700 11px/1.4 system-ui;letter-spacing:.23em}
+html[data-aw-theme=premiacao] :focus-visible{outline-color:#ffe1a0}
+@media(max-width:740px){
+ html[data-aw-theme=premiacao] .hero-welcome #welcomeTitle>.aw-awards{font-size:clamp(36px,10.7vw,64px)}
+ html[data-aw-theme=premiacao] .hero-welcome:before{background-position:bottom center!important;background-size:auto 50%!important}
+ html[data-aw-theme=premiacao] .welcome-title::after{margin-top:14px;font-size:9px}
+}

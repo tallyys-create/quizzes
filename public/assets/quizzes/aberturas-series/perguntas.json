@@ -1,0 +1,632 @@
+[
+  {
+    "answerId": "alice-in-borderland",
+    "audio": "18fff0686178.mp3",
+    "video": "18fff0686178.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "zoomvivor",
+      "attack-on-titan",
+      "garota-de-fora",
+      "cassandra",
+      "one-piece",
+      "outer-banks",
+      "shadowhunters"
+    ]
+  },
+  {
+    "answerId": "anne-with-an-e",
+    "audio": "16e0eefbe5b2.mp3",
+    "video": "16e0eefbe5b2.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "gilmore-girls",
+      "o-verao-que-mudou-a-minha-vida",
+      "maxton-hall",
+      "heartstopper",
+      "eu-nunca",
+      "de-volta-aos-15",
+      "com-carinho-kitty"
+    ]
+  },
+  {
+    "answerId": "attack-on-titan",
+    "audio": "6690c0744c54.mp3",
+    "video": "6690c0744c54.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cavaleiros-do-zodiaco-lost-canvas",
+      "one-piece",
+      "zoomvivor",
+      "sakura-card-captor",
+      "alice-in-borderland",
+      "miraculous",
+      "fate-saga-winx"
+    ]
+  },
+  {
+    "answerId": "barbie-life-in-the-dreamhouse",
+    "audio": "14f1ff3fef7d.mp3",
+    "video": "14f1ff3fef7d.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "ever-after-high",
+      "miraculous",
+      "drama-total",
+      "sakura-card-captor",
+      "o-show-dos-looney-tunes",
+      "grachi",
+      "hannah-montana-serie"
+    ]
+  },
+  {
+    "answerId": "beleza-verdadeira",
+    "audio": "897d9507c0eb.mp3",
+    "video": "897d9507c0eb.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "com-carinho-kitty",
+      "semantic-error",
+      "maxton-hall",
+      "eu-nunca",
+      "heartstopper",
+      "garota-de-fora",
+      "uma-bundinha-sexy"
+    ]
+  },
+  {
+    "answerId": "bia",
+    "audio": "f64c76d19d46.mp3",
+    "video": "f64c76d19d46.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "violetta",
+      "soy-luna",
+      "kallys-mashup",
+      "club-57",
+      "high-school-musical-the-series",
+      "grachi",
+      "julie-and-the-phantoms"
+    ]
+  },
+  {
+    "answerId": "big-time-rush",
+    "audio": "0dacc8991372.mp3",
+    "video": "0dacc8991372.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "victorious",
+      "icarly",
+      "hannah-montana-serie",
+      "glee",
+      "high-school-musical-the-series",
+      "thame-e-po",
+      "kallys-mashup"
+    ]
+  },
+  {
+    "answerId": "blogueirinha-a-feia",
+    "audio": "cb56f113fb4f.mp3",
+    "video": "cb56f113fb4f.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "a-usurpadollra",
+      "corrida-das-blogueiras-8",
+      "totalmente-demais",
+      "insatiable",
+      "screen-queens",
+      "rebelde-brasil",
+      "cumplices-de-um-resgate"
+    ]
+  },
+  {
+    "answerId": "cassandra",
+    "audio": "0501cd813407.mp3",
+    "video": "0501cd813407.mp4",
+    "audioSeconds": 13.662,
+    "alternatives": [
+      "doctor-who",
+      "alice-in-borderland",
+      "screen-queens",
+      "outer-banks",
+      "zoomvivor",
+      "yo-soy-frank",
+      "shadowhunters"
+    ]
+  },
+  {
+    "answerId": "chica-vampiro",
+    "audio": "923f972cb353.mp3",
+    "video": "923f972cb353.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "grachi",
+      "the-vampire-diaries",
+      "mako-mermaids",
+      "club-57",
+      "julie-e-os-fantasmas",
+      "cumplices-de-um-resgate",
+      "fate-saga-winx"
+    ]
+  },
+  {
+    "answerId": "club-57",
+    "audio": "f586befacb90.mp3",
+    "video": "f586befacb90.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "doctor-who",
+      "bia",
+      "soy-luna",
+      "me-encontre-em-paris",
+      "grachi",
+      "chica-vampiro",
+      "kallys-mashup"
+    ]
+  },
+  {
+    "answerId": "cutie-pie",
+    "audio": "aba7e3dbba13.mp3",
+    "video": "aba7e3dbba13.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cutie-pie-2-you",
+      "love-stage",
+      "duang-with-you",
+      "thame-e-po",
+      "mr-fanboy",
+      "semantic-error",
+      "the-next-prince"
+    ]
+  },
+  {
+    "answerId": "cutie-pie-2-you",
+    "audio": "51521dc1a4b6.mp3",
+    "video": "51521dc1a4b6.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cutie-pie",
+      "love-stage",
+      "duang-with-you",
+      "thame-e-po",
+      "mr-fanboy",
+      "only-friends",
+      "the-next-prince"
+    ]
+  },
+  {
+    "answerId": "dance-academy",
+    "audio": "14bc95171b0b.mp3",
+    "video": "14bc95171b0b.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "me-encontre-em-paris",
+      "glee",
+      "high-school-musical-the-series",
+      "victorious",
+      "la-banda",
+      "bia",
+      "kallys-mashup"
+    ]
+  },
+  {
+    "answerId": "doctor-who",
+    "audio": "01cf170ca3e6.mp3",
+    "video": "01cf170ca3e6.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cassandra",
+      "club-57",
+      "supergirl",
+      "yo-soy-frank",
+      "shadowhunters",
+      "alice-in-borderland",
+      "once-upon-a-time"
+    ]
+  },
+  {
+    "answerId": "drama-total",
+    "audio": "bf5aa6bb1944.mp3",
+    "video": "bf5aa6bb1944.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "o-show-dos-looney-tunes",
+      "barbie-life-in-the-dreamhouse",
+      "ever-after-high",
+      "miraculous",
+      "sakura-card-captor",
+      "juacas",
+      "the-boyfriend-temporada-2"
+    ]
+  },
+  {
+    "answerId": "fate-saga-winx",
+    "audio": "9b0f1d4a6b3e.mp3",
+    "video": "9b0f1d4a6b3e.mp4",
+    "audioSeconds": 11.208,
+    "alternatives": [
+      "shadowhunters",
+      "the-vampire-diaries",
+      "once-upon-a-time",
+      "grachi",
+      "h2o-meninas-sereias",
+      "mako-mermaids",
+      "chica-vampiro"
+    ]
+  },
+  {
+    "answerId": "garota-de-fora",
+    "audio": "7cbce91129af.mp3",
+    "video": "7cbce91129af.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "beleza-verdadeira",
+      "screen-queens",
+      "alice-in-borderland",
+      "insatiable",
+      "malhacao-2018",
+      "com-carinho-kitty",
+      "yo-soy-frank"
+    ]
+  },
+  {
+    "answerId": "gilmore-girls",
+    "audio": "584df47b1e3c.mp3",
+    "video": "584df47b1e3c.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "anne-with-an-e",
+      "o-verao-que-mudou-a-minha-vida",
+      "de-volta-aos-15",
+      "heartstopper",
+      "com-carinho-kitty",
+      "eu-nunca",
+      "off-campus"
+    ]
+  },
+  {
+    "answerId": "glee",
+    "audio": "128bc472ecda.mp3",
+    "video": "128bc472ecda.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "high-school-musical-the-series",
+      "victorious",
+      "julie-and-the-phantoms",
+      "big-time-rush",
+      "hannah-montana-serie",
+      "kallys-mashup",
+      "rebelde-netflix"
+    ]
+  },
+  {
+    "answerId": "soy-luna",
+    "audio": "dd887a46b79f.mp3",
+    "video": "dd887a46b79f.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "violetta",
+      "bia",
+      "kallys-mashup",
+      "juacas",
+      "club-57",
+      "rebelde-mexico-2004",
+      "noobes"
+    ]
+  },
+  {
+    "answerId": "juacas",
+    "alternatives": [
+      "bia",
+      "soy-luna",
+      "noobes",
+      "club-57",
+      "malhacao-2018",
+      "outer-banks",
+      "dance-academy"
+    ],
+    "audio": "bbeb66bfdaf5.mp3",
+    "video": "bbeb66bfdaf5.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "insatiable",
+    "alternatives": [
+      "screen-queens",
+      "garota-de-fora",
+      "eu-nunca",
+      "de-volta-aos-15",
+      "com-carinho-kitty",
+      "gilmore-girls",
+      "the-vampire-diaries"
+    ],
+    "audio": "20d8037a99a1.mp3",
+    "video": "20d8037a99a1.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "icarly",
+    "alternatives": [
+      "victorious",
+      "big-time-rush",
+      "hannah-montana-serie",
+      "kallys-mashup",
+      "noobes",
+      "grachi",
+      "julie-e-os-fantasmas"
+    ],
+    "audio": "f18850274fda.mp3",
+    "video": "f18850274fda.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "hannah-montana-serie",
+    "alternatives": [
+      "victorious",
+      "icarly",
+      "big-time-rush",
+      "violetta",
+      "high-school-musical-the-series",
+      "julie-and-the-phantoms",
+      "glee"
+    ],
+    "audio": "6e330adbfda9.mp3",
+    "video": "6e330adbfda9.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "h2o-meninas-sereias",
+    "alternatives": [
+      "mako-mermaids",
+      "juacas",
+      "dance-academy",
+      "o-verao-que-mudou-a-minha-vida",
+      "grachi",
+      "chica-vampiro",
+      "outer-banks"
+    ],
+    "audio": "7638a7b9c26c.mp3",
+    "video": "7638a7b9c26c.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "grachi",
+    "alternatives": [
+      "chica-vampiro",
+      "yo-soy-frank",
+      "club-57",
+      "violetta",
+      "kallys-mashup",
+      "soy-luna",
+      "bia"
+    ],
+    "audio": "6f8e8a65120a.mp3",
+    "video": "6f8e8a65120a.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "corrida-das-blogueiras-8",
+    "alternatives": [
+      "blogueirinha-a-feia",
+      "a-usurpadollra",
+      "la-banda",
+      "the-boyfriend-temporada-2",
+      "screen-queens",
+      "insatiable",
+      "totalmente-demais"
+    ],
+    "audio": "3d69846a0ae7.mp3",
+    "video": "3d69846a0ae7.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "zoomvivor",
+    "alternatives": [
+      "khemjira",
+      "garota-de-fora",
+      "alice-in-borderland",
+      "screen-queens",
+      "the-vampire-diaries",
+      "shadowhunters",
+      "cassandra"
+    ],
+    "audio": "c44892ecc145.mp3",
+    "video": "c44892ecc145.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "the-next-prince",
+    "alternatives": [
+      "cutie-pie",
+      "cutie-pie-2-you",
+      "khemjira",
+      "thame-e-po",
+      "mr-fanboy",
+      "duang-with-you",
+      "only-friends"
+    ],
+    "audio": "54e823ac6a3f.mp3",
+    "video": "54e823ac6a3f.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "mr-fanboy",
+    "alternatives": [
+      "thame-e-po",
+      "duang-with-you",
+      "cutie-pie",
+      "only-friends",
+      "the-next-prince",
+      "semantic-error",
+      "cutie-pie-2-you"
+    ],
+    "audio": "c20335d260bf.mp3",
+    "video": "c20335d260bf.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "only-friends",
+    "alternatives": [
+      "thame-e-po",
+      "mr-fanboy",
+      "semantic-error",
+      "duang-with-you",
+      "zoomvivor",
+      "cutie-pie",
+      "heartstopper"
+    ],
+    "audio": "329f413436fb.mp3",
+    "video": "329f413436fb.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "khemjira",
+    "alternatives": [
+      "zoomvivor",
+      "the-next-prince",
+      "garota-de-fora",
+      "cutie-pie",
+      "alice-in-borderland",
+      "shadowhunters",
+      "the-vampire-diaries"
+    ],
+    "audio": "e391e62ca264.mp3",
+    "video": "e391e62ca264.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "kallys-mashup",
+    "alternatives": [
+      "violetta",
+      "bia",
+      "soy-luna",
+      "julie-e-os-fantasmas",
+      "grachi",
+      "club-57",
+      "victorious"
+    ],
+    "audio": "9fc8d8231df8.mp3",
+    "video": "9fc8d8231df8.mp4",
+    "audioSeconds": 20.111
+  },
+  {
+    "answerId": "julie-e-os-fantasmas",
+    "alternatives": [
+      "julie-and-the-phantoms",
+      "kallys-mashup",
+      "cumplices-de-um-resgate",
+      "rebelde-brasil",
+      "grachi",
+      "chica-vampiro",
+      "bia"
+    ],
+    "audio": "2d5971437722.mp3",
+    "video": "2d5971437722.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "cavaleiros-do-zodiaco-lost-canvas",
+    "alternatives": [
+      "attack-on-titan",
+      "one-piece",
+      "sakura-card-captor",
+      "love-stage",
+      "miraculous",
+      "shadowhunters",
+      "fate-saga-winx"
+    ],
+    "audio": "e9fcb174e3fc.mp3",
+    "video": "e9fcb174e3fc.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "victorious",
+    "alternatives": [
+      "icarly",
+      "big-time-rush",
+      "hannah-montana-serie",
+      "glee",
+      "high-school-musical-the-series",
+      "kallys-mashup",
+      "julie-and-the-phantoms"
+    ],
+    "audio": "eb85a5e9e708.mp3",
+    "video": "eb85a5e9e708.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "miraculous",
+    "alternatives": [
+      "sakura-card-captor",
+      "ever-after-high",
+      "supergirl",
+      "fate-saga-winx",
+      "barbie-life-in-the-dreamhouse",
+      "grachi",
+      "h2o-meninas-sereias"
+    ],
+    "audio": "ede540561ebb.mp3",
+    "video": "ede540561ebb.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "totalmente-demais",
+    "alternatives": [
+      "malhacao-2002",
+      "malhacao-2018",
+      "rebelde-brasil",
+      "julie-e-os-fantasmas",
+      "de-volta-aos-15",
+      "cumplices-de-um-resgate",
+      "juacas"
+    ],
+    "audio": "0918f401e945.mp3",
+    "video": "0918f401e945.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "violetta",
+    "alternatives": [
+      "soy-luna",
+      "bia",
+      "kallys-mashup",
+      "club-57",
+      "chica-vampiro",
+      "grachi",
+      "la-banda"
+    ],
+    "audio": "51ad9df227ba.mp3",
+    "video": "51ad9df227ba.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "rebelde-mexico-2004",
+    "alternatives": [
+      "rebelde-brasil",
+      "rebelde-way-erreway",
+      "rebelde-netflix",
+      "la-banda",
+      "violetta",
+      "glee",
+      "kallys-mashup"
+    ],
+    "audio": "904f8076e6a8.mp3",
+    "video": "904f8076e6a8.mp4",
+    "audioSeconds": 30
+  },
+  {
+    "answerId": "rebelde-brasil",
+    "alternatives": [
+      "rebelde-mexico-2004",
+      "rebelde-way-erreway",
+      "rebelde-netflix",
+      "malhacao-2002",
+      "malhacao-2018",
+      "julie-e-os-fantasmas",
+      "cumplices-de-um-resgate"
+    ],
+    "audio": "213412f001f9.mp3",
+    "video": "213412f001f9.mp4",
+    "audioSeconds": 30
+  }
+]

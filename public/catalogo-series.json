@@ -1,0 +1,412 @@
+[
+  {
+    "id": "alice-in-borderland",
+    "title": "Alice in Borderland",
+    "image": "https://image.tmdb.org/t/p/original/2iUyLK0QyTI6VlXOp3SZbBeR7UW.jpg"
+  },
+  {
+    "id": "anne-with-an-e",
+    "title": "Anne with an E",
+    "image": "https://image.tmdb.org/t/p/original/AwlBAptwC87Ovk8Zf1AISZE9rR3.jpg"
+  },
+  {
+    "id": "beleza-verdadeira",
+    "title": "Beleza Verdadeira",
+    "image": "https://image.tmdb.org/t/p/original/cX1QtbBT3f2ZZfgwjxcdJyMOUCR.jpg"
+  },
+  {
+    "id": "bia",
+    "title": "Bia",
+    "image": "https://image.tmdb.org/t/p/original/8b8xbtCd0nhRgACYRTZ5jo7vjaQ.jpg"
+  },
+  {
+    "id": "big-time-rush",
+    "title": "Big Time Rush",
+    "image": "https://image.tmdb.org/t/p/original/uKVz1tHepC3vxUh5sws7hOB78X8.jpg"
+  },
+  {
+    "id": "blogueirinha-a-feia",
+    "title": "Blogueirinha, a Feia",
+    "image": "https://image.tmdb.org/t/p/original/wbhm624LaBzfkY8zjWyqzKSAQgm.jpg"
+  },
+  {
+    "id": "cassandra",
+    "title": "Cassandra",
+    "image": "https://image.tmdb.org/t/p/original/49wfuVq9NzMD8OR4BmUi8OgIrAF.jpg"
+  },
+  {
+    "id": "cavaleiros-do-zodiaco-lost-canvas",
+    "title": "Os Cavaleiros do Zodíaco: The Lost Canvas",
+    "image": "https://image.tmdb.org/t/p/original/qrArAFc3Ir1blhdDBEmN8Q9IeAu.jpg"
+  },
+  {
+    "id": "chica-vampiro",
+    "title": "Chica Vampiro",
+    "image": "https://image.tmdb.org/t/p/original/mWpTjJO99SMusPHdV12UuMwtoNc.jpg"
+  },
+  {
+    "id": "club-57",
+    "title": "Club 57",
+    "image": "https://image.tmdb.org/t/p/original/juvqXhMrhjRLQxJDy5cXW4ySdzN.jpg"
+  },
+  {
+    "id": "com-carinho-kitty",
+    "title": "Com Carinho, Kitty",
+    "image": "https://image.tmdb.org/t/p/original/hxvTdKAwv27PUfpXOQp6AwWr6V.jpg"
+  },
+  {
+    "id": "cumplices-de-um-resgate",
+    "title": "Cúmplices de um Resgate",
+    "image": "https://image.tmdb.org/t/p/original/nZJcJJ8ZSItxZZOb70mKVXs0TyX.jpg"
+  },
+  {
+    "id": "cutie-pie",
+    "title": "Cutie Pie",
+    "image": "https://static.tvmaze.com/uploads/images/original_untouched/394/985105.jpg"
+  },
+  {
+    "id": "cutie-pie-2-you",
+    "title": "Cutie Pie 2 You",
+    "image": "https://m.media-amazon.com/images/M/MV5BYzRlNDE1YjAtMmNmZi00YjcwLTg1Y2EtOTQyYTg5NTc2MGJkXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg"
+  },
+  {
+    "id": "dance-academy",
+    "title": "Dance Academy",
+    "image": "https://image.tmdb.org/t/p/original/tyPo4AxpBihVzJEStJlFxoj1Fdx.jpg"
+  },
+  {
+    "id": "de-volta-aos-15",
+    "title": "De Volta aos 15",
+    "image": "https://image.tmdb.org/t/p/original/yq7gYEYHU3u4UtlpqqX4kGa7SR7.jpg"
+  },
+  {
+    "id": "doctor-who",
+    "title": "Doctor Who (2005)",
+    "image": ""
+  },
+  {
+    "id": "drama-total",
+    "title": "Drama Total",
+    "image": "https://image.tmdb.org/t/p/original/1kUX6s5XIHWLPCHF9wyZFyOY5LF.jpg"
+  },
+  {
+    "id": "duang-with-you",
+    "title": "Duang With You",
+    "image": "https://image.tmdb.org/t/p/original/n8l1s9pH6S6KLsmeGRLmYE8g9Cq.jpg"
+  },
+  {
+    "id": "eu-nunca",
+    "title": "Eu Nunca...",
+    "image": "https://image.tmdb.org/t/p/original/l3uS5KSvEL91nJfTprx9oyl2Y2r.jpg"
+  },
+  {
+    "id": "ever-after-high",
+    "title": "Ever After High",
+    "image": "https://image.tmdb.org/t/p/original/z0QvSo9CBIZvUOCoPqPiewhoFum.jpg"
+  },
+  {
+    "id": "fate-saga-winx",
+    "title": "Fate: A Saga Winx",
+    "image": "https://image.tmdb.org/t/p/original/iTBhAEoWxjmG2I6BQ9K85pTd1aq.jpg"
+  },
+  {
+    "id": "garota-de-fora",
+    "title": "Garota de Fora",
+    "image": "https://image.tmdb.org/t/p/original/kb3O6BtHw4duUGbXBpPskuPTzd2.jpg"
+  },
+  {
+    "id": "gilmore-girls",
+    "title": "Gilmore Girls",
+    "image": "https://image.tmdb.org/t/p/original/7rZyumpnFFK8c5jaP06OeeuwuJK.jpg"
+  },
+  {
+    "id": "glee",
+    "title": "Glee",
+    "image": "https://image.tmdb.org/t/p/original/9WlKHB3lmqMmxO1SfL6MVOJxKPP.jpg"
+  },
+  {
+    "id": "grachi",
+    "title": "Grachi",
+    "image": "https://image.tmdb.org/t/p/original/bNrwjZ1ANGP2NGHHzEVISPigkx3.jpg"
+  },
+  {
+    "id": "h2o-meninas-sereias",
+    "title": "H2O: Meninas Sereias",
+    "image": "https://image.tmdb.org/t/p/original/jXVXk15LqBltC7XFi6ZJLV9cBb7.jpg"
+  },
+  {
+    "id": "heartstopper",
+    "title": "Heartstopper",
+    "image": "https://image.tmdb.org/t/p/original/dQc0QbDiHjGmWxTfKtBgYtS4bj5.jpg"
+  },
+  {
+    "id": "high-school-musical-the-series",
+    "title": "High School Musical: The Musical: The Series",
+    "image": "https://m.media-amazon.com/images/M/MV5BN2I0ZmE1ZTItZDVhYy00Nzk0LWIxMmUtMjBkZGRjMDZiMDY4XkEyXkFqcGc%40._V1_.jpg"
+  },
+  {
+    "id": "icarly",
+    "title": "iCarly",
+    "image": "https://m.media-amazon.com/images/M/MV5BYjA2ODgyYWYtNTk1ZS00YzhlLTk4MTEtNmUyZWMxNjlkOTAxXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg"
+  },
+  {
+    "id": "insatiable",
+    "title": "Insatiable",
+    "image": "https://image.tmdb.org/t/p/original/xp6xu5zTDRc6KNOyd2sMjDd92gx.jpg"
+  },
+  {
+    "id": "juacas",
+    "title": "Juacas",
+    "image": "https://artworks.thetvdb.com/banners/v4/series/330729/posters/6288bd5dc3730.jpg"
+  },
+  {
+    "id": "julie-and-the-phantoms",
+    "title": "Julie and the Phantoms",
+    "image": "https://static.tvmaze.com/uploads/images/original_untouched/269/674832.jpg"
+  },
+  {
+    "id": "julie-e-os-fantasmas",
+    "title": "Julie e os Fantasmas",
+    "image": "https://m.media-amazon.com/images/M/MV5BMmEwNGRjYWItMWFmNS00MjFjLTk5YTUtMjVkZjQ2YzJkZTBkXkEyXkFqcGc%40._V1_.jpg"
+  },
+  {
+    "id": "kallys-mashup",
+    "title": "Kally's Mashup",
+    "image": "https://artworks.thetvdb.com/banners/posters/335727-2.jpg"
+  },
+  {
+    "id": "khemjira",
+    "title": "Khemjira",
+    "image": "https://image.tmdb.org/t/p/original/9TERSwWwKzmnH87rcKcpkTvEvGK.jpg"
+  },
+  {
+    "id": "la-banda",
+    "title": "La Banda",
+    "image": "https://static.wixstatic.com/media/cb2eac_43a684d0dc504750b8729312967d6210.png/v1/fill/w_800%2Ch_800%2Cal_c%2Cq_90/cb2eac_43a684d0dc504750b8729312967d6210.png"
+  },
+  {
+    "id": "love-stage",
+    "title": "Love Stage!!",
+    "image": "https://image.tmdb.org/t/p/original/iBUntaUPEIEfinayHY2Zjqehn59.jpg"
+  },
+  {
+    "id": "mako-mermaids",
+    "title": "Mako Mermaids",
+    "image": "https://image.tmdb.org/t/p/original/uGlggveJaXzDnNP8T4Pk3ajSfGF.jpg"
+  },
+  {
+    "id": "malhacao-2002",
+    "title": "Malhação 2002",
+    "image": "https://s2-gshow.glbimg.com/x4331CMW2RFUlRoEQNSGq1N4GJ8%3D/0x0%3A690x570/984x0/smart/filters%3Astrip_icc%28%29/s.glbimg.com/et/gs/f/original/2015/08/26/pedro_e_kailani.jpg"
+  },
+  {
+    "id": "malhacao-2018",
+    "title": "Malhação 2018",
+    "image": "https://www.agenciadw3.com.br/landingpage/storage/app/public/pictures/XhUKm7vK1yZzRqyQsZBUp1hrjXvV1zP3qDJbn4HO.png"
+  },
+  {
+    "id": "maxton-hall",
+    "title": "Maxton Hall",
+    "image": "https://cdn.moviepilot.de/files/4be8e788363c6d1c3ac4b930d38608c93882672967fcc29487b822f625c3/copyright/SYMU_S1_KeyArt_PRE_PR_1080x1350_PV_Split_Screen.jpg"
+  },
+  {
+    "id": "me-encontre-em-paris",
+    "title": "Me Encontre em Paris",
+    "image": "https://image.tmdb.org/t/p/original/cTPbaX8pMZSlpqwQMLoe6WqcFWU.jpg"
+  },
+  {
+    "id": "miraculous",
+    "title": "Miraculous: As Aventuras de Ladybug",
+    "image": "https://images.justwatch.com/poster/307104681/s718/miraculous-tales-of-ladybug-and-cat-noir.jpg"
+  },
+  {
+    "id": "noobes",
+    "title": "Noobes",
+    "image": "https://4.bp.blogspot.com/-oQqqZHwq8bs/W562_2cM6ZI/AAAAAAAA-wk/UZQvz9n_U4cPu_ZtuOkqRQzbuke8TO4RgCLcBGAs/s1600/Noobees-Cast-Stars-Characters-Noobees-Flyer-Promo-N00bees-Nickelodeon-Latin-America-Nick-Latinoamerica-Mediapro-Group-eSports-Team.jpg"
+  },
+  {
+    "id": "o-show-dos-looney-tunes",
+    "title": "O Show dos Looney Tunes",
+    "image": "https://image.tmdb.org/t/p/original/gPOVmIJiixpsP54il7ckEQQukR0.jpg"
+  },
+  {
+    "id": "o-verao-que-mudou-a-minha-vida",
+    "title": "O Verão que Mudou a Minha Vida",
+    "image": "https://hips.hearstapps.com/hmg-prod/images/sitp-s1-skey-art-646e4f6d03709.jpg"
+  },
+  {
+    "id": "off-campus",
+    "title": "Off Campus",
+    "image": "https://s.yimg.com/ny/api/res/1.2/1ubDeoYj2sMMeAhIfTgI6Q--/YXBwaWQ9aGlnaGxhbmRlcjt3PTI0MDA7aD0zNjAwO2NmPXdlYnA-/https%3A/media.zenfs.com/en/deadline.com/f1b72318ea83152c0f2f454cd215aab0"
+  },
+  {
+    "id": "once-upon-a-time",
+    "title": "Once Upon a Time",
+    "image": "https://media.senscritique.com/media/000006479859/source_big/Once_Upon_a_Time.jpg"
+  },
+  {
+    "id": "one-piece",
+    "title": "One Piece",
+    "image": "https://media.thepopverse.com/media/one-piece_8jatvkx-ylmeel3e2hvejg2ji3blbvi102.jpg"
+  },
+  {
+    "id": "only-friends",
+    "title": "Only Friends",
+    "image": "https://image.tmdb.org/t/p/w600_and_h900_face/9RgM3uOPOmQ9ipzyom25WLC3hpk.jpg"
+  },
+  {
+    "id": "outer-banks",
+    "title": "Outer Banks",
+    "image": "https://www.whats-on-netflix.com/wp-content/uploads/covers-2024/outerbanks.jpeg"
+  },
+  {
+    "id": "rebelde-brasil",
+    "title": "Rebelde Brasil",
+    "image": "https://artworks.thetvdb.com/banners/v4/series/301280/posters/6095d3125c5e1.jpg"
+  },
+  {
+    "id": "rebelde-netflix",
+    "title": "Rebelde Netflix",
+    "image": "https://cdn.moviepilot.de/files/396b894d81c033cc716e6d0b7516613c5b9e1919f1952c88aba0223be533/copyright/rebelde_xlg.jpg"
+  },
+  {
+    "id": "sakura-card-captor",
+    "title": "Sakura Card Captors",
+    "image": "https://image.tmdb.org/t/p/original/dj0uI34MOkZMTE233tfRebs0YYx.jpg"
+  },
+  {
+    "id": "screen-queens",
+    "title": "Scream Queens",
+    "image": "https://img.betaseries.com/Hf3AVOMRF4lNvjd-06JwKm0Gcwk%3D/600x900/smart/https%3A%2F%2Fpictures.betaseries.com%2Ffonds%2Fposter%2F8ba2d4fefd839723c32559cb266c0d63.jpg"
+  },
+  {
+    "id": "shadowhunters",
+    "title": "Shadowhunters",
+    "image": "https://media.thecherrypicks.com/images/CHERRYPICKS-SHADOWHUNTERS-POSTER.max-800x1200.jpg"
+  },
+  {
+    "id": "soy-luna",
+    "title": "Sou Luna",
+    "image": "https://m.media-amazon.com/images/M/MV5BYTcwOTJmYmYtMjk3Zi00YTVhLWEzODktYzA0NjU1NzU0MjJiXkEyXkFqcGc%40._V1_.jpg"
+  },
+  {
+    "id": "supergirl",
+    "title": "Supergirl",
+    "image": "https://media.senscritique.com/media/000020323321/0/supergirl.jpg"
+  },
+  {
+    "id": "thame-e-po",
+    "title": "Thame e Po",
+    "image": "https://mellow975.mcot.net/uploads/media/media_240420241531116628c34f77248.jpeg"
+  },
+  {
+    "id": "the-next-prince",
+    "title": "The Next Prince",
+    "image": "https://m.media-amazon.com/images/M/MV5BYzVlZTcxMDctODlkNS00ZTkxLTk2YmUtODU0MDgzMzY3NDY4XkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg"
+  },
+  {
+    "id": "the-vampire-diaries",
+    "title": "The Vampire Diaries",
+    "image": "https://m.media-amazon.com/images/M/MV5BMmZkODI0N2MtZmE2Yi00NjdiLTkyYzItNjU4Njk3YjQwMmRlXkEyXkFqcGc%40._V1_.jpg"
+  },
+  {
+    "id": "totalmente-demais",
+    "title": "Totalmente Demais",
+    "image": "https://ilarge.lisimg.com/image/28471603/740full-totalmente-demais-cover.jpg"
+  },
+  {
+    "id": "uma-bundinha-sexy",
+    "title": "Uma Bundinha Sexy",
+    "image": "https://image.tmdb.org/t/p/original/82kmYM4Q6YtBrWjHu8563Oljyz4.jpg"
+  },
+  {
+    "id": "victorious",
+    "title": "Victorious",
+    "image": "https://image.tmdb.org/t/p/original/2Jc4L48qEwN9HyzqsdaSX1BCGMJ.jpg"
+  },
+  {
+    "id": "violetta",
+    "title": "Violetta",
+    "image": "https://img2.topfilmek.hu/original/b3MUGJeKakAZwQa7lNJxTP1pJmD.jpg"
+  },
+  {
+    "id": "yo-soy-frank",
+    "title": "Yo Soy Franky",
+    "image": "https://mx.web.img3.acsta.net/pictures/23/10/16/04/55/0907521.jpg"
+  },
+  {
+    "id": "zoomvivor",
+    "title": "Zomvivor",
+    "image": "https://m.media-amazon.com/images/M/MV5BZDc1NTljNjktMjEwMC00N2U2LTgyYjgtNjg1OThmMmMzNGUzXkEyXkFqcGc%40._V1_.jpg"
+  },
+  {
+    "id": "rebelde-mexico-2004",
+    "title": "Rebelde (México, 2004)",
+    "image": "https://artworks.thetvdb.com/banners/v4/series/80401/posters/607c8dc247b65.jpg"
+  },
+  {
+    "id": "rebelde-way-erreway",
+    "title": "Rebelde Way (Erreway)",
+    "image": "https://images.justwatch.com/poster/320936034/s718/season-2.jpg"
+  },
+  {
+    "id": "semantic-error",
+    "title": "Semantic Error",
+    "image": "https://www.dramawave.de/media/2025/06/Semantic-Error.jpg"
+  },
+  {
+    "id": "the-boyfriend-temporada-2",
+    "title": "The Boyfriend — 2ª temporada",
+    "image": "https://ian.marieclaire.com.tw/assets/mc/202512/694E4E6715A381766739559.jpeg?format=jpg&t=auto&w=1200%2C675"
+  },
+  {
+    "id": "hannah-montana-serie",
+    "title": "Hannah Montana (série)",
+    "image": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak%3D/v3/t/assets/p185932_b_v8_ad.jpg"
+  },
+  {
+    "id": "cobra-kai",
+    "title": "Cobra Kai",
+    "image": "https://assets.gadgets360cdn.com/pricee/assets/product/202208/cobra_kai_season_5_poster_1661843343.jpeg"
+  },
+  {
+    "id": "destino-bl-brasileiro",
+    "title": "Destino (BL brasileiro)",
+    "image": "https://i.ytimg.com/vi/3vsaY9IBH-8/maxresdefault.jpg"
+  },
+  {
+    "id": "queer-as-folk-eua",
+    "title": "Queer as Folk (EUA, 2000)",
+    "image": "https://m.media-amazon.com/images/M/MV5BZTkyZjA0Y2UtMzdhNy00OGQxLTgxNDYtOTE5NzE3ODA5Mzc0XkEyXkFqcGdeQXVyOTA3MTMyOTk%40._V1_FMjpg_UX1000_.jpg"
+  },
+  {
+    "id": "a-usurpadollra",
+    "title": "A Usurpadollra",
+    "image": "https://images.metroimg.com/2026/07/rodrigo-apresentador-protagoniza-a-usurpadollra-parodia-feita-com-ia-1.jpg"
+  },
+  {
+    "id": "corrida-das-blogueiras-8",
+    "title": "Corrida das Blogueiras — Ano 8",
+    "image": "https://www.portaltela.com/s.01k8r8f7wx8pm/2026/04/corrida-das-blogueiras-8-temporada-e-confirmada-e-promete-edicao-historica.jpg"
+  },
+  {
+    "id": "my-secret-agent-husband",
+    "title": "My Secret Agent Husband",
+    "image": "https://artworks.thetvdb.com/banners/v4/series/452142/posters/669017a41864d.jpg"
+  },
+  {
+    "id": "barbie-life-in-the-dreamhouse",
+    "title": "Barbie: Life in the Dreamhouse",
+    "image": "https://image.tmdb.org/t/p/w500/c7HIZXKDaDekFAIcWU7bxP8cTv6.jpg"
+  },
+  {
+    "id": "attack-on-titan",
+    "title": "Attack on Titan",
+    "image": "https://image.tmdb.org/t/p/w500/hf9LzcMFb1JkYSjCKx0au1CgSUK.jpg"
+  },
+  {
+    "id": "mr-fanboy",
+    "title": "Mr. Fanboy",
+    "image": "https://pic3.iqiyipic.com/image/20260827/e7/e6/a_101368218_m_600_en_440_608.webp"
+  }
+]
