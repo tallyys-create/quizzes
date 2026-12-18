@@ -347,6 +347,17 @@ function prepareGame(){
   preloadRound(order[0]).then(()=>{if(questions===order)warmUpcoming(0)}).catch(()=>{});
 }
 
+function alignExpand(){
+  const flip=$("flip"),image=$(revealed?"full":"hint"),control=$("expand");
+  if(!flip.clientWidth||!flip.clientHeight||!image.offsetWidth)return;
+  control.style.setProperty("--card-edge-x",Math.max(0,(flip.clientWidth-image.offsetWidth)/2)+"px");
+  control.style.setProperty("--card-edge-y",Math.max(0,(flip.clientHeight-image.offsetHeight)/2)+"px");
+}
+if(typeof ResizeObserver==="function"){
+  const observer=new ResizeObserver(alignExpand);
+  observer.observe($("flip"));
+}else window.addEventListener("resize",alignExpand);
+
 function installRound(round, photos){
   const {hint,full,cover}=photos;
   hint.id="hint";
@@ -389,6 +400,7 @@ async function startRound(index, button){
     installRound(round,photos);
     options(shuffle(round.options));
     showScreen("question","question-title");
+    alignExpand();
     // Drop previous rounds and keep a small, rolling prefetch window.
     const keep=new Set(questions.slice(current,current+3).map(item=>item.id));
     for(const key of preparedRounds.keys())if(!keep.has(key))preparedRounds.delete(key);
@@ -417,6 +429,7 @@ function reveal(guess){
   $("hint").setAttribute("aria-hidden","true");
   $("full").removeAttribute("aria-hidden");
   $("full").alt=right.label;
+  alignExpand();
   $("verdict").dataset.correct=success;
   $("verdict").textContent=success?"✓ Você acertou!":guess?"Você errou!":"Você passou";
   $("reveal-title").textContent=right.name;
