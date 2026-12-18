@@ -1,8 +1,8 @@
 [
   {
     "answerId": "alice-in-borderland",
-    "audio": "18fff0686178.mp3",
-    "video": "18fff0686178.mp4",
+    "audio": "18fff0686178-v2.mp3",
+    "video": "18fff0686178-v2.mp4",
     "audioSeconds": 30,
     "alternatives": [
       "zoomvivor",
@@ -256,8 +256,8 @@
   },
   {
     "answerId": "garota-de-fora",
-    "audio": "7cbce91129af.mp3",
-    "video": "7cbce91129af.mp4",
+    "audio": "7cbce91129af-v2.mp3",
+    "video": "7cbce91129af-v2.mp4",
     "audioSeconds": 30,
     "alternatives": [
       "beleza-verdadeira",
@@ -340,9 +340,10 @@
       "gilmore-girls",
       "the-vampire-diaries"
     ],
-    "audio": "20d8037a99a1.mp3",
-    "video": "20d8037a99a1.mp4",
-    "audioSeconds": 30
+    "audio": "20d8037a99a1-v2.mp3",
+    "video": "20d8037a99a1-v2.mp4",
+    "audioSeconds": 6.42,
+    "fullClip": true
   },
   {
     "answerId": "icarly",

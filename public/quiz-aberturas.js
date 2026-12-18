@@ -27,11 +27,24 @@ let lastClip = null;
 let audioContext = null;
 let sound = null;
 let soundRequest = 0;
-let bufferPromise = null;
+const preparedRounds = new Map();
+let transitioning = false;
+let currentVideoUrl = "";
+const connection = navigator.connection;
+const saveData = connection?.saveData === true || /2g/.test(connection?.effectiveType || "");
+const durationLabel = (seconds) => number.format(Math.round(seconds * 10) / 10) + " s";
+
+function mediaUrl(file) {
+  return new URL(file, MEDIA).href;
+}
 
 function configuredOptions(question) {
   const options = SCORING.filter(({ seconds }) => seconds <= question.audioSeconds);
-  return options.length ? options : [{ seconds: question.audioSeconds, points: SCORING[0].points }];
+  if (!options.length) return [{ seconds: question.audioSeconds, points: SCORING[0].points, full: true }];
+  if (question.fullClip && options.length < SCORING.length && question.audioSeconds > options.at(-1).seconds) {
+    return [...options, { seconds: question.audioSeconds, points: SCORING[options.length].points, full: true }];
+  }
+  return options;
 }
 
 function showScreen(id, heading) {
@@ -62,7 +75,7 @@ async function loadQuiz() {
   $("start").disabled = true;
   try {
     const [data, seriesCatalogue] = await Promise.all([
-      read(new URL("perguntas.json?v=7", MEDIA), "json"),
+      read(new URL("perguntas.json?v=8", MEDIA), "json"),
       read("catalogo-series.json?v=1", "json"),
     ]);
     if (!Array.isArray(data) || !Array.isArray(seriesCatalogue)) throw new Error("Dados do catálogo indisponíveis.");
@@ -78,6 +91,8 @@ async function loadQuiz() {
       throw new Error("Há rodadas com arquivos ou séries inválidos.");
     }
     registeredQuestions = data;
+    questions = shuffle(registeredQuestions);
+    prepareRound(questions[0]);
     $("round-count").textContent = `${data.length} rodadas · 8 alternativas`;
     $("load-message").textContent = "";
     $("start").disabled = false;
@@ -99,14 +114,25 @@ function renderRules() {
   }
 }
 
+function unlockAudio() {
+  const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+  if (!audioContext && Context) audioContext = new Context();
+  audioContext?.resume().catch(() => {});
+}
+
 function startGame() {
-  if (!registeredQuestions.length) return;
+  if (!registeredQuestions.length || transitioning) return;
+  try { unlockAudio(); } catch {}
   clearScoreCard();
-  questions = shuffle(registeredQuestions);
+  if (screen !== "welcome") {
+    for (const entry of preparedRounds.values()) entry.controller.abort();
+    preparedRounds.clear();
+    questions = shuffle(registeredQuestions);
+  }
   roundIndex = 0;
   score = 0;
   correctCount = 0;
-  startRound();
+  startRound($(screen === "welcome" ? "start" : "restart"));
 }
 
 function stopClip() {
@@ -118,31 +144,106 @@ function stopClip() {
   }
 }
 
-function stopOpening() {
+function clearOpening() {
   video.pause();
   video.removeAttribute("src");
+  video.removeAttribute("poster");
+  currentVideoUrl = "";
   video.load();
 }
 
-function startRound() {
-  stopClip();
-  stopOpening();
-  choice = longest = lastClip = bufferPromise = null;
-  const question = questions[roundIndex];
-  $("round-label").textContent = `Pergunta ${roundIndex + 1} de ${questions.length}`;
-  $("live-score").textContent = `${number.format(score)} pts`;
-  $("round-progress").max = questions.length;
-  $("round-progress").value = roundIndex + 1;
-  $("audio-progress").value = 0;
-  $("audio-progress").max = 1;
-  $("audio-status").textContent = "Escolha um tempo para ouvir.";
-  $("repeat").disabled = true;
-  $("point-status").textContent = "Ouça um trecho para liberar a resposta.";
-  $("durations").replaceChildren(...configuredOptions(question).map(durationButton));
+function primeAudio(entry) {
+  if (!entry.bytes) {
+    const url = new URL(entry.question.audio, MEDIA);
+    // Existing media remain unchanged; corrected files have new, versioned names.
+    url.searchParams.set("v", "4");
+    entry.bytes = fetch(url.href, { cache: "force-cache", signal: entry.controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Trecho indisponível");
+        return response.arrayBuffer();
+      });
+    const pending = entry.bytes;
+    pending.catch(() => { if (entry.bytes === pending) entry.bytes = null; });
+  }
+  return entry.bytes;
+}
+
+function prepareRound(question) {
+  if (!question) return null;
+  if (preparedRounds.has(question)) return preparedRounds.get(question);
+  const entry = { question, bytes: null, buffer: null, controller: new AbortController() };
+  preparedRounds.set(question, entry);
+  primeAudio(entry);
   const choices = shuffle([question.answerId, ...question.alternatives]);
-  posters.replaceChildren(...choices.map((id) => makeCard(lookup.get(id))));
-  updateChoice();
-  showScreen("question", "question-title");
+  const cards = choices.map((id) => makeCard(lookup.get(id)));
+  entry.cards = cards.map(({ button }) => button);
+  entry.ready = Promise.all(cards.map(({ ready }) => ready));
+  return entry;
+}
+
+function getBuffer(question) {
+  const entry = prepareRound(question);
+  if (!entry.buffer) {
+    entry.buffer = primeAudio(entry).then((data) => audioContext.decodeAudioData(data));
+    entry.buffer.catch(() => { entry.buffer = null; entry.bytes = null; });
+  }
+  return entry.buffer;
+}
+
+function warmVideo(question) {
+  const url = mediaUrl(question.video);
+  if (currentVideoUrl === url) return;
+  clearOpening();
+  currentVideoUrl = url;
+  video.preload = saveData ? "metadata" : "auto";
+  video.src = url;
+  video.load();
+}
+
+async function startRound(trigger) {
+  if (transitioning) return;
+  transitioning = true;
+  const origin = screen;
+  const label = trigger.textContent;
+  trigger.disabled = true;
+  trigger.textContent = "Preparando rodada…";
+  if (origin === "reveal") video.pause();
+  stopClip();
+
+  const question = questions[roundIndex];
+  const entry = prepareRound(question);
+  try {
+    await entry.ready;
+    // Commit the new round only after its images have decoded or fallen back.
+    choice = longest = lastClip = null;
+    $("round-label").textContent = `Pergunta ${roundIndex + 1} de ${questions.length}`;
+    $("live-score").textContent = `${number.format(score)} pts`;
+    $("round-progress").max = questions.length;
+    $("round-progress").value = roundIndex + 1;
+    $("audio-progress").value = 0;
+    $("audio-progress").max = 1;
+    $("audio-status").textContent = "Escolha um tempo para ouvir.";
+    $("repeat").disabled = true;
+    $("point-status").textContent = "Ouça um trecho para liberar a resposta.";
+    $("durations").replaceChildren(...configuredOptions(question).map(durationButton));
+    posters.replaceChildren(...entry.cards);
+    updateChoice();
+    showScreen("question", "question-title");
+    // Never load the whole catalogue. Keep only the current and following round.
+    for (const [old, item] of preparedRounds) {
+      if (old !== question && old !== questions[roundIndex + 1]) {
+        item.controller.abort();
+        preparedRounds.delete(old);
+      }
+    }
+    warmVideo(question);
+    if (audioContext) getBuffer(question).catch(() => {});
+    if (!saveData) prepareRound(questions[roundIndex + 1]);
+  } finally {
+    transitioning = false;
+    trigger.disabled = false;
+    trigger.textContent = label;
+  }
 }
 
 function durationButton(option) {
@@ -153,23 +254,12 @@ function durationButton(option) {
   button.className = "quiet duration";
   button.dataset.seconds = option.seconds;
   button.setAttribute("aria-pressed", "false");
-  length.textContent = option.seconds < 5 ? "Trecho todo" : `▶ ${option.seconds} s`;
+  length.textContent = option.full ? `▶ ${durationLabel(option.seconds)}` : `▶ ${option.seconds} s`;
+  if (option.full) button.title = "Ouvir a abertura inteira";
   prize.textContent = `${option.points} pts`;
   button.append(length, prize);
   button.addEventListener("click", () => playClip(option));
   return button;
-}
-
-function getBuffer(question) {
-  if (!bufferPromise) {
-    const audioUrl = new URL(question.audio, MEDIA);
-    audioUrl.searchParams.set("v", "4");
-    bufferPromise = fetch(audioUrl).then((response) => {
-      if (!response.ok) throw new Error("Trecho indisponível");
-      return response.arrayBuffer();
-    }).then((data) => audioContext.decodeAudioData(data));
-  }
-  return bufferPromise;
 }
 
 async function playClip(option) {
@@ -197,7 +287,7 @@ async function playClip(option) {
     if (!longest || option.seconds > longest.seconds) longest = option;
     $("repeat").disabled = false;
     $("point-status").textContent = `Esta resposta vale ${longest.points} pontos.`;
-    $("audio-status").textContent = option.seconds >= 5 ? `Tocando ${option.seconds} s…` : "Tocando o trecho completo…";
+    $("audio-status").textContent = option.full ? "Tocando o trecho completo…" : `Tocando ${durationLabel(option.seconds)}…`;
     for (const button of $("durations").children) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.seconds) === option.seconds));
     }
@@ -218,7 +308,8 @@ async function playClip(option) {
     tick();
   } catch {
     if (serial !== soundRequest || screen !== "question") return;
-    bufferPromise = null;
+    const entry = preparedRounds.get(question);
+    if (entry) { entry.buffer = null; entry.bytes = null; }
     $("audio-status").textContent = "Não deu para tocar o áudio. Escolha o trecho novamente.";
   }
 }
@@ -235,17 +326,32 @@ function makeCard(show) {
   button.setAttribute("aria-pressed", String(choice?.id === show.id));
   poster.className = "poster";
   image.alt = "";
-  image.loading = "lazy";
+  image.loading = "eager";
   image.decoding = "async";
-  image.addEventListener("error", () => {
-    if (show.poster && !image.dataset.external) {
-      image.dataset.external = "true";
-      image.src = show.poster;
-    } else {
-      image.hidden = true;
-    }
+  // Decode detached images before inserting the cards. A slow or missing poster
+  // gets a title fallback after a bounded wait, instead of blocking the game.
+  const ready = new Promise((resolve) => {
+    let finished = false;
+    const finish = (ok) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (!ok) { image.hidden = true; image.removeAttribute("src"); }
+      resolve();
+    };
+    const timer = setTimeout(() => finish(false), 4500);
+    image.addEventListener("load", () => {
+      image.decode().then(() => finish(true), () => finish(image.naturalWidth > 0));
+    });
+    image.addEventListener("error", () => {
+      if (finished) return;
+      if (show.poster && !image.dataset.external) {
+        image.dataset.external = "true";
+        image.src = show.poster;
+      } else finish(false);
+    });
+    image.src = `assets/series/${encodeURIComponent(show.id)}/poster.webp`;
   });
-  image.src = `assets/series/${encodeURIComponent(show.id)}/poster.webp`;
   fallback.textContent = label.textContent = show.title;
   fallback.setAttribute("aria-hidden", "true");
   label.className = "card-name";
@@ -255,7 +361,7 @@ function makeCard(show) {
     choice = show;
     updateChoice();
   });
-  return button;
+  return { button, ready };
 }
 
 function updateChoice() {
@@ -297,12 +403,14 @@ function reveal() {
   $("verdict").dataset.correct = String(isCorrect);
   $("reveal-title").textContent = answer.title;
   $("answer-detail").textContent = isCorrect
-    ? `Maior trecho ouvido: ${longest.seconds < 5 ? "trecho completo" : longest.seconds + " s"}.`
+    ? `Maior trecho ouvido: ${longest.full ? "trecho completo (" + durationLabel(longest.seconds) + ")" : durationLabel(longest.seconds)}.`
     : `Sua escolha: ${choice.title}.`;
   $("earned").textContent = `+${points} pts`;
   $("next-round").textContent = roundIndex === questions.length - 1 ? "Ver pontuação →" : "Próxima pergunta →";
-  $("video-status").hidden = true;
-  video.src = new URL(current.video, MEDIA).href;
+  $("video-status").hidden = video.readyState >= 3;
+  $("video-status").textContent = "Carregando a abertura…";
+  warmVideo(current);
+  if (video.error) video.load();
   showScreen("reveal", "reveal-title");
   video.play().catch(() => {
     if (screen === "reveal" && questions[roundIndex] === current) {
@@ -461,16 +569,26 @@ $("start-form").addEventListener("submit", (event) => {
 $("repeat").addEventListener("click", () => { if (lastClip) playClip(lastClip); });
 $("confirm").addEventListener("click", reveal);
 video.addEventListener("playing", () => { $("video-status").hidden = true; });
+video.addEventListener("waiting", () => {
+  if (screen !== "reveal" || video.paused) return;
+  $("video-status").textContent = "Carregando a abertura…";
+  $("video-status").hidden = false;
+});
 video.addEventListener("error", () => {
   if (screen !== "reveal" || !video.getAttribute("src")) return;
   $("video-status").textContent = "O vídeo não carregou. Você ainda pode seguir no quiz.";
   $("video-status").hidden = false;
 });
 $("next-round").addEventListener("click", () => {
-  stopOpening();
+  if (transitioning || screen !== "reveal") return;
   roundIndex += 1;
-  if (roundIndex < questions.length) startRound();
-  else showResults();
+  if (roundIndex < questions.length) startRound($("next-round"));
+  else {
+    clearOpening();
+    for (const entry of preparedRounds.values()) entry.controller.abort();
+    preparedRounds.clear();
+    showResults();
+  }
 });
 $("restart").addEventListener("click", startGame);
 $("share").addEventListener("click", shareScore);
