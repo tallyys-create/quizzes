@@ -270,6 +270,7 @@ function durationButton(option) {
 }
 
 async function playClip(option) {
+  if (transitioning || screen !== "question") return;
   stopClip();
   const serial = soundRequest;
   const question = questions[roundIndex];
@@ -477,7 +478,7 @@ function retryMissingPosters() {
 function updateChoice() {
   for (const button of posters.children) button.setAttribute("aria-pressed", String(button.dataset.id === choice?.id));
   $("selection").textContent = choice ? `Sua escolha: ${choice.title}` : "Nenhuma série selecionada.";
-  $("confirm").disabled = !choice || !longest;
+  $("confirm").disabled = transitioning || !choice || !longest;
 }
 
 // Alterna a apresentação sem reiniciar a abertura nem recalcular o placar.
@@ -500,34 +501,132 @@ $("display-mode").addEventListener("click", () => {
   history.replaceState(history.state, "", url.href);
 });
 
-function reveal() {
-  if (screen !== "question" || !choice || !longest) return;
+const stinger = $("opening-stinger");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+function stingerFace(id, show) {
+  const card = Array.from(posters.children).find((item) => item.dataset.id === show.id);
+  const cover = card?.querySelector("img");
+  const image = $(`stinger-${id}-img`);
+  const fallback = $(`stinger-${id}-fallback`);
+  // Reference the decoded image already in this round; never fetch another cover.
+  if (cover && !cover.hidden && cover.complete && cover.naturalWidth > 0) {
+    image.src = cover.currentSrc || cover.src;
+    image.hidden = false;
+    fallback.hidden = true;
+  } else {
+    image.removeAttribute("src");
+    image.hidden = true;
+    fallback.textContent = show.title;
+    fallback.hidden = false;
+  }
+  return card?.querySelector(".poster");
+}
+
+function resetStinger() {
+  stinger.hidden = true;
+  stinger.classList.remove("active", "flipped", "resolved", "leaving");
+  $("stinger-chosen-img").removeAttribute("src");
+  $("stinger-answer-img").removeAttribute("src");
+}
+
+async function animateAnswer(chosen, answer, isCorrect, points) {
+  resetStinger();
+  const source = stingerFace("chosen", chosen);
+  stingerFace("answer", answer);
+  stinger.dataset.correct = String(isCorrect);
+  $("stinger-status").textContent = "Resposta confirmada";
+  $("stinger-title").textContent = chosen.title;
+  $("stinger-points").hidden = true;
+  $("stinger-mark").hidden = true;
+  const sourceBox = source?.getBoundingClientRect();
+  stinger.hidden = false;
+  const target = $("stinger-card");
+  const targetBox = target.getBoundingClientRect();
+  // A FLIP-style transform moves the chosen cover from its actual grid position.
+  const canMorph = sourceBox && sourceBox.width > 0 && sourceBox.height > 0 &&
+    sourceBox.bottom > 0 && sourceBox.top < window.innerHeight && targetBox.width > 0;
+  target.style.setProperty("--from-x", canMorph
+    ? `${sourceBox.left + sourceBox.width/2 - targetBox.left - targetBox.width/2}px` : "0px");
+  target.style.setProperty("--from-y", canMorph
+    ? `${sourceBox.top + sourceBox.height/2 - targetBox.top - targetBox.height/2}px` : "16px");
+  target.style.setProperty("--from-scale", canMorph
+    ? String(Math.min(sourceBox.width/targetBox.width, sourceBox.height/targetBox.height)) : ".85");
+  stinger.classList.add("active");
+  await wait(410);
+  stinger.classList.add("flipped");
+  await wait(195);
+  $("stinger-status").textContent = isCorrect ? "Você acertou!" : "Você errou!";
+  $("stinger-title").textContent = answer.title;
+  $("stinger-points").textContent = `+${points} pts`;
+  $("stinger-points").hidden = false;
+  $("stinger-mark").textContent = isCorrect ? "✓" : "×";
+  $("stinger-mark").hidden = false;
+  stinger.classList.add("resolved");
+  await wait(320);
+}
+
+async function reveal() {
+  if (transitioning || screen !== "question" || !choice || !longest) return;
+  transitioning = true; // Locks the selected answer and prevents a double score.
+  $("confirm").disabled = true;
   stopClip();
   const current = questions[roundIndex];
+  const chosen = choice;
+  const heard = longest;
   const answer = lookup.get(current.answerId);
-  const isCorrect = choice.id === answer.id;
-  const points = isCorrect ? longest.points : 0;
-  score += points;
-  correctCount += Number(isCorrect);
-  $("verdict").textContent = isCorrect ? "Você acertou!" : "Você errou!";
-  $("verdict").dataset.correct = String(isCorrect);
-  $("reveal-title").textContent = answer.title;
-  $("answer-detail").textContent = isCorrect
-    ? `Maior trecho ouvido: ${longest.full ? "trecho completo (" + durationLabel(longest.seconds) + ")" : durationLabel(longest.seconds)}.`
-    : `Sua escolha: ${choice.title}.`;
-  $("earned").textContent = `+${points} pts`;
-  $("next-round").textContent = roundIndex === questions.length - 1 ? "Ver pontuação →" : "Próxima pergunta →";
-  $("video-status").hidden = video.readyState >= 3;
-  $("video-status").textContent = "Carregando a abertura…";
-  warmVideo(current);
-  if (video.error) video.load();
-  showScreen("reveal", "reveal-title");
-  video.play().catch(() => {
-    if (screen === "reveal" && questions[roundIndex] === current) {
-      $("video-status").textContent = "Toque no vídeo para assistir à abertura.";
-      $("video-status").hidden = false;
+  const isCorrect = chosen.id === answer.id;
+  const points = isCorrect ? heard.points : 0;
+  let animated = !reducedMotion.matches && !document.hidden;
+
+  try {
+    if (animated) {
+      // Non-interactive while the short overlay is running; keyboard focus is
+      // restored on the real reveal screen.
+      $("question").inert = true;
+      try {
+        await animateAnswer(chosen, answer, isCorrect, points);
+      } catch {
+        animated = false;
+        resetStinger();
+      }
     }
-  });
+    score += points;
+    correctCount += Number(isCorrect);
+    $("verdict").textContent = isCorrect ? "Você acertou!" : "Você errou!";
+    $("verdict").dataset.correct = String(isCorrect);
+    $("reveal-title").textContent = answer.title;
+    $("answer-detail").textContent = isCorrect
+      ? `Maior trecho ouvido: ${heard.full ? "trecho completo (" + durationLabel(heard.seconds) + ")" : durationLabel(heard.seconds)}.`
+      : `Sua escolha: ${chosen.title}.`;
+    $("earned").textContent = `+${points} pts`;
+    $("next-round").textContent = roundIndex === questions.length - 1 ? "Ver pontuação →" : "Próxima pergunta →";
+    warmVideo(current);
+    if (video.error) video.load();
+    $("video-status").hidden = video.readyState >= 3;
+    $("video-status").textContent = "Carregando a abertura…";
+    $("reveal").classList.toggle("reveal-arriving", animated);
+    showScreen("reveal", "reveal-title");
+
+    // Start from the opening's actual first frame, not during the suspense.
+    // On devices that reject delayed autoplay the existing tap-to-play fallback
+    // leaves the video at its beginning with all controls available.
+    if (animated) stinger.classList.add("leaving");
+    video.play().catch(() => {
+      if (screen === "reveal" && questions[roundIndex] === current) {
+        $("video-status").textContent = "Toque no vídeo para assistir à abertura.";
+        $("video-status").hidden = false;
+      }
+    });
+    if (animated) await wait(320);
+  } finally {
+    resetStinger();
+    $("question").inert = false;
+    transitioning = false;
+    // The next reveal re-adds this class, so animation always restarts.
+    setTimeout(() => $("reveal").classList.remove("reveal-arriving"), 260);
+  }
 }
 
 function clearScoreCard() {

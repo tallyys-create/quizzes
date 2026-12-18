@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="quiz-aberturas.css?v=6">
-  <script src="quiz-aberturas.js?v=13" type="module"></script>
+  <link rel="stylesheet" href="quiz-aberturas.css?v=7">
+  <script src="quiz-aberturas.js?v=14" type="module"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -126,5 +126,32 @@
       </div>
     </section>
   </main>
+
+  <div id="opening-stinger" class="opening-stinger" aria-hidden="true" hidden>
+    <div class="stinger-halo"></div>
+    <div class="stinger-content">
+      <div class="stinger-kicker">
+        <span class="stinger-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="stinger-status">Resposta confirmada</span>
+      </div>
+      <div id="stinger-card" class="stinger-card">
+        <div class="stinger-flip">
+          <div class="stinger-face stinger-front">
+            <img id="stinger-chosen-img" alt="" hidden>
+            <span id="stinger-chosen-fallback"></span>
+          </div>
+          <div class="stinger-face stinger-back">
+            <img id="stinger-answer-img" alt="" hidden>
+            <span id="stinger-answer-fallback"></span>
+          </div>
+        </div>
+        <span id="stinger-mark" class="stinger-mark" hidden></span>
+      </div>
+      <div class="stinger-caption">
+        <p id="stinger-title"></p>
+        <p id="stinger-points" hidden></p>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
