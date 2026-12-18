@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="quiz-aberturas.css?v=5">
-  <script src="quiz-aberturas.js?v=12" type="module"></script>
+  <link rel="stylesheet" href="quiz-aberturas.css?v=6">
+  <script src="quiz-aberturas.js?v=13" type="module"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -76,6 +76,10 @@
       <div class="answers" aria-labelledby="choices-title">
         <h3 id="choices-title">Escolha a série</h3>
         <div id="posters" class="posters" role="group" aria-labelledby="choices-title"></div>
+        <div id="poster-status" class="poster-status" hidden>
+          <p id="poster-status-message" class="muted" role="status"></p>
+          <button id="poster-retry" class="quiet" type="button" hidden>↻ Recarregar capas</button>
+        </div>
       </div>
       <div class="confirm">
         <p id="selection" aria-live="polite">Nenhuma série selecionada.</p>

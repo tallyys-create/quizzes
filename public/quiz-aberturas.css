@@ -188,3 +188,6 @@ body:has(#reveal.cinema:not([hidden])) .site-bar {
 
 /* A duração fracionária em aberturas curtas cabe nos controles. */
 .duration strong { white-space: nowrap; }
+
+.poster-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.poster-status button { min-height: 32px; padding: 4px 10px; font-size: .82rem; }

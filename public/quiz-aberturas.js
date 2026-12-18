@@ -28,6 +28,10 @@ let audioContext = null;
 let sound = null;
 let soundRequest = 0;
 const preparedRounds = new Map();
+// Reuse successfully fetched local covers throughout this page session.
+const posterCache = new Map();
+const POSTER_GRACE_MS = 4500;
+const POSTER_REQUEST_MS = 15000;
 let transitioning = false;
 let currentVideoUrl = "";
 const connection = navigator.connection;
@@ -175,7 +179,8 @@ function prepareRound(question) {
   preparedRounds.set(question, entry);
   primeAudio(entry);
   const choices = shuffle([question.answerId, ...question.alternatives]);
-  const cards = choices.map((id) => makeCard(lookup.get(id)));
+  const cards = choices.map((id) => makeCard(lookup.get(id), entry.controller.signal));
+  entry.cardStates = cards;
   entry.cards = cards.map(({ button }) => button);
   entry.ready = Promise.all(cards.map(({ ready }) => ready));
   return entry;
@@ -207,14 +212,14 @@ async function startRound(trigger) {
   const label = trigger.textContent;
   trigger.disabled = true;
   trigger.textContent = "Preparando rodada…";
-  if (origin === "reveal") video.pause();
+  if (origin === "reveal") clearOpening();
   stopClip();
 
   const question = questions[roundIndex];
   const entry = prepareRound(question);
   try {
     await entry.ready;
-    // Commit the new round only after its images have decoded or fallen back.
+    // Give covers a short head start without cancelling slow requests.
     choice = longest = lastClip = null;
     $("round-label").textContent = `Pergunta ${roundIndex + 1} de ${questions.length}`;
     $("live-score").textContent = `${number.format(score)} pts`;
@@ -229,6 +234,7 @@ async function startRound(trigger) {
     posters.replaceChildren(...entry.cards);
     updateChoice();
     showScreen("question", "question-title");
+    updatePosterStatus();
     // Never load the whole catalogue. Keep only the current and following round.
     for (const [old, item] of preparedRounds) {
       if (old !== question && old !== questions[roundIndex + 1]) {
@@ -236,9 +242,10 @@ async function startRound(trigger) {
         preparedRounds.delete(old);
       }
     }
-    warmVideo(question);
+    // Small cover/audio downloads get priority over the larger video request.
     if (audioContext) getBuffer(question).catch(() => {});
     if (!saveData) prepareRound(questions[roundIndex + 1]);
+    warmVideo(question);
   } finally {
     transitioning = false;
     trigger.disabled = false;
@@ -314,7 +321,58 @@ async function playClip(option) {
   }
 }
 
-function makeCard(show) {
+function localPoster(show, refresh = false) {
+  const cached = posterCache.get(show.id);
+  if (cached) return cached.promise;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), POSTER_REQUEST_MS);
+  const entry = { url: "", promise: null };
+  const path = `assets/series/${encodeURIComponent(show.id)}/poster.webp`;
+  entry.promise = fetch(path, {
+    cache: refresh ? "reload" : "default",
+    priority: "high",
+    signal: controller.signal,
+  }).then(async (response) => {
+    if (!response.ok) throw new Error("Capa indisponível");
+    const blob = await response.blob();
+    if (!blob.size || !blob.type.startsWith("image/")) throw new Error("Capa inválida");
+    entry.url = URL.createObjectURL(blob);
+    return entry.url;
+  }).finally(() => clearTimeout(timeout));
+  posterCache.set(show.id, entry);
+  entry.promise.catch(() => {
+    if (posterCache.get(show.id) === entry) posterCache.delete(show.id);
+  });
+  return entry.promise;
+}
+
+function discardPoster(show, url) {
+  const cached = posterCache.get(show.id);
+  if (cached?.url === url) {
+    posterCache.delete(show.id);
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function decodePoster(image, url) {
+  let timeout;
+  image.src = url;
+  try {
+    await Promise.race([
+      image.decode(),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("Capa demorou para carregar")), POSTER_REQUEST_MS);
+      }),
+    ]);
+    if (!image.naturalWidth) throw new Error("Capa sem imagem");
+  } catch (error) {
+    if (!image.naturalWidth) throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function makeCard(show, signal) {
   const button = document.createElement("button");
   const poster = document.createElement("span");
   const image = document.createElement("img");
@@ -323,35 +381,65 @@ function makeCard(show) {
   button.type = "button";
   button.className = "card";
   button.dataset.id = show.id;
+  button.dataset.posterState = "loading";
   button.setAttribute("aria-pressed", String(choice?.id === show.id));
   poster.className = "poster";
   image.alt = "";
   image.loading = "eager";
   image.decoding = "async";
-  // Decode detached images before inserting the cards. A slow or missing poster
-  // gets a title fallback after a bounded wait, instead of blocking the game.
-  const ready = new Promise((resolve) => {
-    let finished = false;
-    const finish = (ok) => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      if (!ok) { image.hidden = true; image.removeAttribute("src"); }
-      resolve();
-    };
-    const timer = setTimeout(() => finish(false), 4500);
-    image.addEventListener("load", () => {
-      image.decode().then(() => finish(true), () => finish(image.naturalWidth > 0));
-    });
-    image.addEventListener("error", () => {
-      if (finished) return;
-      if (show.poster && !image.dataset.external) {
-        image.dataset.external = "true";
-        image.src = show.poster;
-      } else finish(false);
-    });
-    image.src = `assets/series/${encodeURIComponent(show.id)}/poster.webp`;
-  });
+  image.hidden = true;
+
+  // The grace timer releases only the round transition, not the image request.
+  // A slow image still appears in place as soon as its download/decode completes.
+  let releaseReady;
+  const ready = new Promise((resolve) => { releaseReady = resolve; });
+  const gate = setTimeout(releaseReady, POSTER_GRACE_MS);
+  const release = () => { clearTimeout(gate); releaseReady(); };
+  let loading = false;
+  function setState(state) {
+    button.dataset.posterState = state;
+    image.hidden = state !== "ready";
+    if (state !== "loading") release();
+    if (posters.contains(button)) updatePosterStatus();
+  }
+
+  async function load(refresh = false) {
+    if (loading || signal.aborted || button.dataset.posterState === "ready") return;
+    loading = true;
+    setState("loading");
+    try {
+      // Try the local asset twice before resorting to the catalogue's remote URL.
+      for (let attempt = 0; attempt < 2 && !signal.aborted; attempt++) {
+        let url = "";
+        try {
+          url = await localPoster(show, refresh || attempt > 0);
+          if (signal.aborted) return;
+          await decodePoster(image, url);
+          if (!signal.aborted) setState("ready");
+          return;
+        } catch {
+          if (url) discardPoster(show, url);
+          if (attempt === 0 && !signal.aborted) {
+            await new Promise((resolve) => setTimeout(resolve, 700));
+          }
+        }
+      }
+      if (show.poster && !signal.aborted) {
+        try {
+          await decodePoster(image, show.poster);
+          if (!signal.aborted) setState("ready");
+          return;
+        } catch {}
+      }
+      if (!signal.aborted) {
+        image.removeAttribute("src");
+        setState("failed");
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
   fallback.textContent = label.textContent = show.title;
   fallback.setAttribute("aria-hidden", "true");
   label.className = "card-name";
@@ -361,7 +449,29 @@ function makeCard(show) {
     choice = show;
     updateChoice();
   });
-  return { button, ready };
+  load();
+  signal.addEventListener("abort", release, { once: true });
+  return { button, ready, retry: () => load(true) };
+}
+
+function updatePosterStatus() {
+  if (screen !== "question") return;
+  const cards = Array.from(posters.children);
+  const pending = cards.filter((card) => card.dataset.posterState === "loading").length;
+  const failed = cards.filter((card) => card.dataset.posterState === "failed").length;
+  $("poster-status").hidden = pending + failed === 0;
+  $("poster-status-message").textContent = pending
+    ? `Carregando ${pending} de ${cards.length} capas…`
+    : `${failed} ${failed === 1 ? "capa não carregou" : "capas não carregaram"}.`;
+  $("poster-retry").hidden = failed === 0;
+}
+
+function retryMissingPosters() {
+  if (screen !== "question") return;
+  const entry = preparedRounds.get(questions[roundIndex]);
+  for (const card of entry?.cardStates || []) {
+    if (card.button.dataset.posterState === "failed") card.retry();
+  }
 }
 
 function updateChoice() {
@@ -567,6 +677,8 @@ $("start-form").addEventListener("submit", (event) => {
   startGame();
 });
 $("repeat").addEventListener("click", () => { if (lastClip) playClip(lastClip); });
+$("poster-retry").addEventListener("click", retryMissingPosters);
+window.addEventListener("online", retryMissingPosters);
 $("confirm").addEventListener("click", reveal);
 video.addEventListener("playing", () => { $("video-status").hidden = true; });
 video.addEventListener("waiting", () => {
