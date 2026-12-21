@@ -6,7 +6,9 @@ installSounds();
 const byId=new Map(catalog.map(f=>[f.id,f]));
 const byRound=new Map(rounds.map(r=>[r.id,r]));
 const search=createSearch(catalog);
-const levelNames={facil:"Fácil",medio:"Médio",dificil:"Difícil"};
+const frameLevels=["dificil","medio","facil"];
+const pointValues=[100,70,50];
+const pointsFormat=new Intl.NumberFormat("pt-BR");
 const base="assets/quiz-frames/";
 const frameUrl=(round,level)=>base+round.slug+"-"+level+".webp";
 const posterUrl=id=>byRound.has(id)?base+byRound.get(id).slug+"-poster.webp":"assets/quiz-movie-posters/"+id+".webp";
@@ -15,7 +17,7 @@ const decoyUses=new Map();
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const screens=["welcome","question","results"];
-let screen="welcome",level="facil",playerName="",questions=[],index=0,score=0,selected=null,revealed=false,busy=false,gameSerial=0,suggestions=[],activeSuggestion=-1;
+let screen="welcome",stage=0,frameIndex=0,currentPhotos=null,playerName="",questions=[],index=0,score=0,correctCount=0,hits=[0,0,0],selected=null,revealed=false,busy=false,gameSerial=0,suggestions=[],activeSuggestion=-1;
 let scoreFile=null,scoreImageUrl="";
 const prepared=new Map();
 function shuffle(list){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -39,12 +41,12 @@ function decoys(round){
     n-=Math.min(3,(decoyUses.get(f.id)||0)*.75);
     return {f,n:n+Math.random()*3.7};
   }).sort((a,b)=>b.n-a.n);
-  // At least four of the seven alternatives come from the broader tierlist.
-  // The remaining three can be any related movie, including other questions.
+  // At least five of the nine alternatives come from the broader tierlist.
+  // The remaining four can be any related movie, including other questions.
   const used=new Set([right.id]);
   const chosen=[];
-  for(const {f} of pool.filter(x=>!byRound.has(x.f.id)).slice(0,4)){chosen.push(f.id);used.add(f.id)}
-  for(const {f} of pool){if(chosen.length===7)break;if(!used.has(f.id)){chosen.push(f.id);used.add(f.id)}}
+  for(const {f} of pool.filter(x=>!byRound.has(x.f.id)).slice(0,5)){chosen.push(f.id);used.add(f.id)}
+  for(const {f} of pool){if(chosen.length===9)break;if(!used.has(f.id)){chosen.push(f.id);used.add(f.id)}}
   for(const id of chosen)decoyUses.set(id,(decoyUses.get(id)||0)+1);
   return shuffle([right.id,...chosen]);
 }
@@ -58,16 +60,28 @@ function loadImage(url,attempt=0){
     image.src=url+(attempt?"?retry="+Date.now():"");
   }).catch(e=>attempt===0?loadImage(url,1):Promise.reject(e));
 }
-function prepare(question){
-  if(prepared.has(question.id))return prepared.get(question.id);
-  const p=Promise.all([loadImage(frameUrl(question,level)),...question.options.map(id=>loadImage(posterUrl(id)))]).then(([frame,...covers])=>({frame,covers:new Map(question.options.map((id,i)=>[id,covers[i]]))})).catch(e=>{if(prepared.get(question.id)===p)prepared.delete(question.id);throw e});
-  prepared.set(question.id,p);return p;
+function prepare(question,step=0){
+  // Separate caches keep the 100-point frame fast: more expensive choices
+  // are loaded only once the player requests the second clue.
+  const key=question.id+"-"+step;
+  if(prepared.has(key))return prepared.get(key);
+  let load;
+  if(step===0)load=Promise.all([loadImage(frameUrl(question,frameLevels[0])),loadImage(posterUrl(question.id))]).then(([frame,cover])=>({frame,cover}));
+  else if(step===1)load=loadImage(frameUrl(question,frameLevels[1])).then(frame=>({frame}));
+  else load=Promise.all([loadImage(frameUrl(question,frameLevels[2])),...question.options.map(id=>loadImage(posterUrl(id)))]).then(([frame,...covers])=>({frame,covers:new Map(question.options.map((id,i)=>[id,covers[i]]))}));
+  const p=load.catch(e=>{if(prepared.get(key)===p)prepared.delete(key);throw e});
+  prepared.set(key,p);return p;
 }
 function warm(){
-  const serial=gameSerial, next=questions[index+1],after=questions[index+2];
-  if(next)prepare(next).catch(()=>{}).then(()=>{if(serial===gameSerial&&after&&questions[index+2]===after)prepare(after).catch(()=>{})});
+  const q=questions[index],next=questions[index+1],serial=gameSerial;
+  if(q)prepare(q,1).catch(()=>{});
+  if(next)prepare(next,0).catch(()=>{});
+  if(stage>=1&&q&&serial===gameSerial)prepare(q,2).catch(()=>{});
 }
-function updateScore(){ $("live-score").textContent=score+(score===1?" acerto":" acertos") }
+function updateScore(){
+  $("live-score").textContent=pointsFormat.format(score)+" pts · "+correctCount+(correctCount===1?" acerto":" acertos");
+  $("level-label").textContent=revealed?"Rodada encerrada":"Vale "+pointValues[stage]+" pontos";
+}
 function clearSuggestions(){suggestions=[];activeSuggestion=-1;$("suggestions").replaceChildren();$("suggestions").hidden=true;$("guess").setAttribute("aria-expanded","false");$("guess").removeAttribute("aria-activedescendant")}
 function chooseFilm(f){selected=f;$("guess").value=f.title;clearSuggestions();$("search-status").textContent="Filme selecionado."; $("confirm").disabled=false;sfx("click");$("guess").focus({preventScroll:true})}
 function selectSuggestion(i){activeSuggestion=i;Array.from($("suggestions").children).forEach((el,j)=>el.setAttribute("aria-selected",String(i===j)));if(i>=0){$("guess").setAttribute("aria-activedescendant","suggestion-"+i);$("suggestions").children[i]?.scrollIntoView({block:"nearest"})}else $("guess").removeAttribute("aria-activedescendant")}
@@ -91,39 +105,85 @@ $("guess").addEventListener("keydown",e=>{
   else if(e.key==="Enter"&&activeSuggestion>=0&&suggestions[activeSuggestion]){e.preventDefault();chooseFilm(suggestions[activeSuggestion])}
 });
 $("guess-form").addEventListener("submit",e=>{e.preventDefault();if(!$("confirm").disabled)confirmGuess()});
-function installRound(question,photos){
-  $("frame").replaceWith(photos.frame);photos.frame.id="frame";photos.frame.alt="Cena do filme a adivinhar";
-  const rightPoster=photos.covers.get(question.id);const revealPoster=rightPoster.cloneNode();revealPoster.id="answer-cover";revealPoster.alt="Capa do filme";$("answer-cover").replaceWith(revealPoster);
-  $("choices").replaceChildren();
-  if(level==="facil"){
-    for(const id of question.options){const film=byId.get(id),b=document.createElement("button"),name=document.createElement("span"),cover=photos.covers.get(id);
-      b.type="button";b.className="film-choice";b.setAttribute("aria-pressed","false");cover.alt="";name.textContent=film.title;b.append(cover,name);b.onclick=()=>{if(busy||revealed)return;selected=film;for(const el of $("choices").children)el.setAttribute("aria-pressed",String(el===b));$("confirm").disabled=false;sfx("click")};$("choices").append(b)}
+function showFrame(i){
+  if(i>stage||!currentPhotos?.frames[i])return;
+  const photo=currentPhotos.frames[i];
+  if($("frame")!==photo){$("frame").replaceWith(photo);photo.id="frame"}
+  photo.alt=(i+1)+"º frame do filme a adivinhar";frameIndex=i;
+  for(const b of $("frame-nav").children){
+    const n=Number(b.dataset.frame);b.disabled=n>stage;b.setAttribute("aria-pressed",String(n===i));
   }
 }
+for(const b of $("frame-nav").children)b.onclick=()=>{if(!busy&&Number(b.dataset.frame)<=stage){showFrame(Number(b.dataset.frame));sfx("click")}};
+function installChoices(question,covers){
+  $("choices").replaceChildren();
+  for(const id of question.options){
+    const film=byId.get(id),b=document.createElement("button"),name=document.createElement("span"),cover=covers.get(id);
+    b.type="button";b.className="film-choice";b.setAttribute("aria-pressed","false");cover.alt="";name.textContent=film.title;b.append(cover,name);
+    b.onclick=()=>{if(busy||revealed)return;selected=film;for(const el of $("choices").children)el.setAttribute("aria-pressed",String(el===b));$("confirm").disabled=false;sfx("click")};
+    $("choices").append(b);
+  }
+}
+function renderStage(){
+  const q=questions[index];
+  $("hint-box").hidden=stage<1;$("hint-text").textContent=stage>=1?q.hint:"";
+  $("choices").hidden=stage<2;$("guess-form").hidden=stage>=2;
+  $("help-box").hidden=stage>=2;
+  const button=$("unlock-help");
+  if(stage<2){
+    const label=document.createElement("span"),points=document.createElement("strong");
+    label.textContent=stage===0?"Liberar 2º frame + dica":"Liberar 3º frame + 10 opções";
+    points.textContent=pointValues[stage+1]+" pts";
+    button.replaceChildren(label,points);
+  }
+  button.disabled=stage>=2;
+  updateScore();
+}
+async function unlockHelp(){
+  if(busy||revealed||screen!=="question"||stage>=2)return;
+  const next=stage+1,button=$("unlock-help"),q=questions[index],status=$("help-status");
+  busy=true;button.disabled=true;$("confirm").disabled=true;$("skip").disabled=true;status.hidden=true;button.textContent="Carregando próximo frame…";
+  try{
+    const photos=await prepare(q,next);
+    currentPhotos.frames[next]=photos.frame;stage=next;
+    if(stage===2){selected=null;clearSuggestions();installChoices(q,photos.covers)}
+    renderStage();showFrame(stage);sfx("click");warm();
+  }catch{
+    status.hidden=false;status.textContent="Não foi possível carregar a pista. Tente novamente. Sua pontuação ainda não mudou.";
+    renderStage();
+  }finally{
+    busy=false;$("skip").disabled=false;$("confirm").disabled=stage===2?!selected:!$("guess").value.trim();button.disabled=stage>=2;
+  }
+}
+$("unlock-help").onclick=unlockHelp;
 async function displayRound(i,button){
   if(busy)return;
-  busy=true;const old=button.textContent, status=i===0?$("start-load-status"):$("next-load-status");button.disabled=true;button.textContent="Carregando imagens…";status.hidden=true;
+  busy=true;const old=button.textContent,status=i===0?$("start-load-status"):$("next-load-status");button.disabled=true;button.textContent="Carregando imagens…";status.hidden=true;
   try{
-    const q=questions[i],photos=await prepare(q);index=i;selected=null;revealed=false;
-    $("answer").hidden=true;$("play").hidden=false;$("round-label").textContent="Pergunta "+(index+1)+" de "+questions.length;$("round-progress").value=index+1;$("round-progress").max=questions.length;$("level-label").textContent=levelNames[level];updateScore();
-    $("choices").hidden=level!=="facil";$("guess-form").hidden=level==="facil";$("hint-box").hidden=level!=="medio";$("hint-text").textContent=level==="medio"?q.hint:"";
-    $("guess").value="";$("search-status").textContent="";clearSuggestions();$("confirm").disabled=true;installRound(q,photos);showScreen("question","question-title");
-    const keep=new Set(questions.slice(index,index+3).map(q=>q.id));for(const key of prepared.keys())if(!keep.has(key))prepared.delete(key);warm();
+    const q=questions[i],photos=await prepare(q,0);
+    index=i;stage=0;frameIndex=0;selected=null;revealed=false;currentPhotos={frames:[photos.frame]};
+    const cover=photos.cover.cloneNode();cover.id="answer-cover";cover.alt="Capa do filme";$("answer-cover").replaceWith(cover);
+    $("answer").hidden=true;$("play").hidden=false;$("frame-nav").hidden=false;
+    $("round-label").textContent="Pergunta "+(index+1)+" de "+questions.length;$("round-progress").value=index+1;$("round-progress").max=questions.length;
+    $("choices").replaceChildren();$("guess").value="";$("search-status").textContent="";clearSuggestions();$("confirm").disabled=true;$("skip").disabled=false;$("help-status").hidden=true;
+    renderStage();showFrame(0);showScreen("question","question-title");
+    const keep=new Set(questions.slice(index,index+2).flatMap(q=>[0,1,2].map(n=>q.id+"-"+n)));for(const key of prepared.keys())if(!keep.has(key))prepared.delete(key);
+    warm();
   }catch{status.hidden=false;status.textContent="Não foi possível carregar as imagens. Tente novamente."}
   finally{busy=false;button.disabled=false;button.textContent=old}
 }
 $("start-form").addEventListener("submit",e=>{
-  e.preventDefault();if(busy)return;level=new FormData(e.currentTarget).get("level");playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;index=0;gameSerial++;prepared.clear();decoyUses.clear();
-  questions=shuffle(rounds).map(r=>({...r,options:level==="facil"?decoys(r):[r.id]}));sfx("start");displayRound(0,$("start"));
+  e.preventDefault();if(busy)return;playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;correctCount=0;hits=[0,0,0];index=0;stage=0;gameSerial++;prepared.clear();decoyUses.clear();
+  questions=shuffle(rounds).map(r=>({...r,options:decoys(r)}));sfx("start");displayRound(0,$("start"));
 });
-function confirmGuess(){if(busy||revealed)return;if(level==="facil"){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
+function confirmGuess(){if(busy||revealed)return;if(stage===2){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
 $("confirm").onclick=confirmGuess;$("skip").onclick=()=>reveal(null,"");
 async function reveal(guess,raw){
   if(busy||revealed||screen!=="question")return;busy=true;revealed=true;$("confirm").disabled=true;$("skip").disabled=true;clearSuggestions();
-  const right=byId.get(questions[index].id),success=guess?.id===right.id;score+=Number(success);updateScore();
+  const right=byId.get(questions[index].id),success=guess?.id===right.id;const earned=success?pointValues[stage]:0;score+=earned;if(success){correctCount++;hits[stage]++}updateScore();
   const animated=!reduce.matches&&!document.hidden,overlay=$("stinger-overlay"),center=overlay.querySelector(".stinger-center"),ring=overlay.querySelector(".countdown-ring");
   if(animated){$("question").inert=true;center.className="stinger-center";ring.textContent="?";$("stinger-text").textContent="Revelando…";overlay.hidden=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));overlay.classList.add("active");sfx("suspense");await wait(620);center.className="stinger-center "+(success?"success":"fail");ring.textContent=success?"✓":"×";$("stinger-text").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";sfx(success?"correct":"wrong");await wait(580)}else sfx(success?"correct":"wrong");
-  $("play").hidden=true;$("answer").hidden=false;$("answer").dataset.correct=String(success);$("verdict-symbol").textContent=success?"✓":"×";$("verdict").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";$("reveal-title").textContent=right.title;$("answer-year").textContent=right.year;$("answer-cover").alt="Capa de "+right.title;$("picked").textContent=raw?"Sua resposta: "+(guess?.title||raw):"Você deixou esta pergunta em branco.";$("next-round").textContent=index+1===questions.length?"Ver resultado →":"Próxima pergunta →";
+  $("play").hidden=true;$("hint-box").hidden=true;$("frame-nav").hidden=true;$("answer").hidden=false;$("earned-points").textContent="+"+earned+" pts";$("answer").dataset.correct=String(success);$("verdict-symbol").textContent=success?"✓":"×";$("verdict").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";$("reveal-title").textContent=right.title;$("answer-year").textContent=right.year;$("answer-cover").alt="Capa de "+right.title;$("picked").textContent=raw?"Sua resposta: "+(guess?.title||raw):"Você deixou esta pergunta em branco.";$("next-round").textContent=index+1===questions.length?"Ver resultado →":"Próxima pergunta →";
   if(animated){overlay.classList.remove("active");await wait(380);overlay.hidden=true;$("question").inert=false}
   $("skip").disabled=false;busy=false;$("reveal-title").focus({preventScroll:true});
 }
@@ -188,13 +248,13 @@ function renderScoreCard(result) {
 
   ctx.textAlign = "center";
   text("ACERTE O FILME", 540, 286, 900, 70, "#fff8ed", 890);
-  text("PELO FRAME · " + levelNames[level].toUpperCase(), 540, 342, 800, 31, "#a5ea9c", 850);
+  text("PELO FRAME", 540, 342, 800, 31, "#a5ea9c", 850);
   ctx.fillStyle = "#f0ffe71b";
   ctx.fillRect(110, 381, 860, 2);
   if (result.name) text(result.name, 540, 470, 800, 62, "#fff8ed", 845);
-  text(result.correct + "/" + result.total, 540, 707, 900, 238, "#ffb457", 790);
-  text("ACERTOS", 540, 766, 800, 35, "#ffcf91", 790);
-  const count = Math.round(100 * result.correct / result.total) + "% de acertos";
+  text(pointsFormat.format(result.points), 540, 685, 900, 205, "#ffb457", 790);
+  text("DE " + pointsFormat.format(result.total*100) + " PONTOS", 540, 754, 800, 35, "#ffcf91", 790);
+  const count = result.correct + "/" + result.total + " filmes acertados";
   text(count, 540, 875, 800, 51, "#a5ea9c", 850);
   text(new URL(".", result.link).href.replace(/^https?:\/\//, "").replace(/\/$/, ""),
     540, 970, 600, 29, "#b9c9ba", 845);
@@ -232,22 +292,23 @@ function showResults() {
   sfx("results");
   prepared.clear();
   clearScoreCard();
-  $("total").textContent = score + "/" + questions.length;
+  $("total").textContent = pointsFormat.format(score) + " pts";
   $("result-player").textContent = playerName;
   $("result-player").hidden = !playerName;
-  $("accuracy").textContent = "Acertos · Nível " + levelNames[level] + " · " + Math.round(100*score/questions.length) + "%";
+  $("accuracy").textContent = correctCount + " de " + questions.length + " filmes acertados · Máximo: " + pointsFormat.format(questions.length*100) + " pts";
+  pointValues.forEach((p,i)=>$("hits-"+p).textContent=hits[i]);
   $("share-status").textContent = "";
   $("share-copy").hidden = true;
   showScreen("results", "results-title");
-  prepareScoreCard({ name: playerName, correct: score, total: questions.length, link: quizLink() });
+  prepareScoreCard({ name: playerName, correct: correctCount, points: score, total: questions.length, link: quizLink() });
 }
 
 async function shareScore() {
   const link = quizLink();
   const title = "Acerte o Filme pelo Frame · AllanWoodTV";
-  const label = score + " de " + questions.length;
+  const label = pointsFormat.format(score) + " pontos e " + correctCount + " de " + questions.length + " filmes";
   const lead = playerName ? playerName + " fez " : "Fiz ";
-  const message = lead + label + " no quiz Acerte o Filme pelo Frame do AllanWoodTV, nível " + levelNames[level] + "!";
+  const message = lead + label + " no quiz Acerte o Filme pelo Frame do AllanWoodTV!";
   const payload = { title, text: message, url: link };
   const withImage = scoreFile && navigator.canShare?.({ files: [scoreFile] });
 
