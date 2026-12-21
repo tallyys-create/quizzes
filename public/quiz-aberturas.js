@@ -1,3 +1,5 @@
+import { sfx, installSounds } from "./quiz-sounds.js?v=1";
+installSounds();
 const SCORING = [
   { seconds: 5, points: 100 },
   { seconds: 10, points: 75 },
@@ -127,6 +129,7 @@ function unlockAudio() {
 function startGame() {
   if (!registeredQuestions.length || transitioning) return;
   try { unlockAudio(); } catch {}
+  sfx("start");
   clearScoreCard();
   if (screen !== "welcome") {
     for (const entry of preparedRounds.values()) entry.controller.abort();
@@ -448,6 +451,7 @@ function makeCard(show, signal) {
   button.append(poster, label);
   button.addEventListener("click", () => {
     choice = show;
+    if (!sound) sfx("click");
     updateChoice();
   });
   load();
@@ -578,6 +582,7 @@ async function reveal() {
   const answer = lookup.get(current.answerId);
   const isCorrect = chosen.id === answer.id;
   const points = isCorrect ? heard.points : 0;
+  sfx(isCorrect ? "correct" : "wrong");
   let animated = !reducedMotion.matches && !document.hidden;
 
   try {
@@ -722,6 +727,7 @@ function quizLink() {
 }
 
 function showResults() {
+  sfx("results");
   clearScoreCard();
   const points = document.createElement("span");
   points.textContent = " pts";

@@ -1,3 +1,5 @@
+import { sfx, installSounds } from "./quiz-sounds.js?v=1";
+installSounds();
 import shows from "./personagens.js?v=5";
 
 const $ = id => document.getElementById(id);
@@ -269,7 +271,7 @@ function options(items) {
     btn.append(c.name," ",sub);
     btn.onclick=()=>{
       for(const b of box.children) b.setAttribute("aria-pressed",String(b===btn));
-      choose(c);
+      choose(c); sfx("click");
     };
     box.append(btn);
   }
@@ -433,6 +435,7 @@ function reveal(guess){
   const right=questions[current].options[0];
   const success=guess===right;
   if(success) correctCount++;
+  sfx(success ? "correct" : "wrong");
   updateScore();
   $("play").hidden=true;
   $("answer").hidden=false;
@@ -454,7 +457,7 @@ $("confirm").onclick=()=>{if(selected) reveal(selected)};
 $("skip").onclick=()=>reveal(null);
 $("next-round").onclick=()=>{
   if(loadingRound||!revealed)return;
-  if(current+1<questions.length)startRound(current+1,$("next-round"));
+  if(current+1<questions.length){sfx("click");startRound(current+1,$("next-round"));}
   else showResults();
 };
 $("start-form").onsubmit=e=>{
@@ -462,6 +465,7 @@ $("start-form").onsubmit=e=>{
   playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();
   if(loadingRound)return;
   correctCount=0;
+  sfx("start");
   startRound(0,$("start"));
 };
 $("round-count").textContent=rounds.length+" perguntas · 8 alternativas";
@@ -562,6 +566,7 @@ function quizLink() {
 }
 
 function showResults() {
+  sfx("results");
   clearScoreCard();
   $("total").textContent = correctCount + "/" + questions.length;
   $("result-player").textContent = playerName;
