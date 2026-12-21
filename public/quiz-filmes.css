@@ -13,3 +13,12 @@ h1{font-size:clamp(3.6rem,8.2vw,8.2rem);line-height:.92}
 @media(max-width:900px){.film-stage{grid-template-columns:1fr;gap:14px}.frame-box{max-height:45dvh;aspect-ratio:16/9}.film-strip{margin:20px auto 0;max-width:280px}.film-choice img{max-height:145px}.film-answer{max-width:700px;width:100%;justify-self:center}.film-play{gap:10px}.movie-reveal{grid-template-columns:minmax(70px,27%) 1fr}.movie-reveal img{max-height:28dvh}}
 @media(max-width:460px){.site-bar .brand{font-size:.73rem;gap:4px}.site-bar .brand img{width:26px;height:26px}.round-info{font-size:.84rem}.film-choice{font-size:.67rem;padding:2px}.film-choices{gap:4px}.film-choice img{max-height:104px}.frame-box{max-height:43dvh}.film-strip{max-width:220px}.confirm{flex-direction:row}.confirm .primary{min-width:0;flex:1}.levels span{min-height:65px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Two deliberate lines, with proper word spacing and visual hierarchy. */
+#welcome-title{font-size:clamp(2.8rem,5.05vw,5.2rem);line-height:1.04;letter-spacing:-.045em;word-spacing:.06em;font-weight:900}
+#welcome-title .film-title-lead,#welcome-title em{display:block;white-space:nowrap}
+#welcome-title em{font-size:1.07em;color:var(--orange)}
+.film-strip{margin-top:clamp(20px,3.8vw,38px)}
+@media(max-width:900px){#welcome-title{font-size:clamp(2.5rem,8.6vw,4.6rem)}}
+@media(max-width:380px){#welcome-title{font-size:clamp(1.95rem,8.2vw,2.6rem)}}
+/* Do not stretch an image to a taller box than its original aspect. */
+.film-choice img{width:auto;max-width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}

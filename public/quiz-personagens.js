@@ -268,7 +268,9 @@ function options(items) {
     btn.setAttribute("aria-pressed","false");
     const sub=document.createElement("small");
     sub.textContent="("+c.show.title+")";
-    btn.append(c.name," ",sub);
+    const name=document.createElement("span");
+    name.className="character-option-name";name.textContent=c.name;
+    btn.append(name,sub);
     btn.onclick=()=>{
       for(const b of box.children) b.setAttribute("aria-pressed",String(b===btn));
       choose(c); sfx("click");

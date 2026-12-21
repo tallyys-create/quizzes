@@ -1,4 +1,4 @@
-import {catalog,rounds} from "./quiz-filmes-data.js?v=1";
+import {catalog,rounds,extraPosterIds} from "./quiz-filmes-data.js?v=2";
 import {createSearch} from "./quiz-filmes-search.js?v=1";
 import {installSounds,sfx} from "./quiz-sounds.js?v=1";
 const $=id=>document.getElementById(id);
@@ -9,7 +9,9 @@ const search=createSearch(catalog);
 const levelNames={facil:"Fácil",medio:"Médio",dificil:"Difícil"};
 const base="assets/quiz-frames/";
 const frameUrl=(round,level)=>base+round.slug+"-"+level+".webp";
-const posterUrl=id=>base+byRound.get(id).slug+"-poster.webp";
+const posterUrl=id=>byRound.has(id)?base+byRound.get(id).slug+"-poster.webp":"assets/quiz-movie-posters/"+id+".webp";
+const posterPool=new Set([...rounds.map(r=>r.id),...extraPosterIds]);
+const decoyUses=new Map();
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const screens=["welcome","question","results"];
@@ -18,10 +20,33 @@ let scoreFile=null,scoreImageUrl="";
 const prepared=new Map();
 function shuffle(list){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function showScreen(name,heading){screen=name;screens.forEach(s=>$(s).hidden=s!==name);window.scrollTo(0,0);$(heading).focus({preventScroll:true})}
+const stopWords=new Set(["a","o","as","os","de","da","do","das","dos","e","em","um","uma","para","the","of","filme","disney","movie","ao","com"]);
+const titleTokens=f=>new Set(f.title.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().split(/[^a-z]+/).filter(t=>t.length>3&&!stopWords.has(t)));
+const tags=f=>new Set((f.genre||"").split(" · ").filter(Boolean));
+const genreWeights={"Animação":4,"Terror":4,"Musical":3.4,"Fantasia":2.7,"Comédia":2.7,"Romance":3,"Suspense":3,"Drama":2.1,"Adolescente":2.1,"Disney":1.5,"Infantil":2.4,"Brasil":2};
 function decoys(round){
-  const right=byId.get(round.id), tags=new Set(right.genre.split(" · "));
-  const pool=shuffle(rounds.filter(r=>r.id!==round.id)).map(r=>({r,n:byId.get(r.id).genre.split(" · ").filter(t=>tags.has(t)).length+Math.random()*1.5})).sort((a,b)=>b.n-a.n);
-  return shuffle([round.id,...pool.slice(0,7).map(x=>x.r.id)]);
+  const right=byId.get(round.id), target=tags(right), tokens=titleTokens(right);
+  const pool=shuffle(catalog.filter(f=>f.id!==right.id&&posterPool.has(f.id))).map(f=>{
+    const ft=tags(f);
+    let n=[...ft].filter(t=>target.has(t)).reduce((n,t)=>n+(genreWeights[t]||1.7),0);
+    // Related sequels, remakes and franchises get extra weight; avoid
+    // mixing animated and live-action films when better options exist.
+    const matches=[...titleTokens(f)].filter(t=>tokens.has(t)).length;
+    n+=matches?Math.min(8,4+matches*1.9):0;
+    if(ft.has("Animação")!==target.has("Animação"))n-=2.8;
+    const y=Math.abs(parseInt(right.year)-parseInt(f.year));
+    if(Number.isFinite(y))n+=Math.max(0,2-y/8);
+    n-=Math.min(3,(decoyUses.get(f.id)||0)*.75);
+    return {f,n:n+Math.random()*3.7};
+  }).sort((a,b)=>b.n-a.n);
+  // At least four of the seven alternatives come from the broader tierlist.
+  // The remaining three can be any related movie, including other questions.
+  const used=new Set([right.id]);
+  const chosen=[];
+  for(const {f} of pool.filter(x=>!byRound.has(x.f.id)).slice(0,4)){chosen.push(f.id);used.add(f.id)}
+  for(const {f} of pool){if(chosen.length===7)break;if(!used.has(f.id)){chosen.push(f.id);used.add(f.id)}}
+  for(const id of chosen)decoyUses.set(id,(decoyUses.get(id)||0)+1);
+  return shuffle([right.id,...chosen]);
 }
 function loadImage(url,attempt=0){
   return new Promise((resolve,reject)=>{
@@ -88,7 +113,7 @@ async function displayRound(i,button){
   finally{busy=false;button.disabled=false;button.textContent=old}
 }
 $("start-form").addEventListener("submit",e=>{
-  e.preventDefault();if(busy)return;level=new FormData(e.currentTarget).get("level");playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;index=0;gameSerial++;prepared.clear();
+  e.preventDefault();if(busy)return;level=new FormData(e.currentTarget).get("level");playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;index=0;gameSerial++;prepared.clear();decoyUses.clear();
   questions=shuffle(rounds).map(r=>({...r,options:level==="facil"?decoys(r):[r.id]}));sfx("start");displayRound(0,$("start"));
 });
 function confirmGuess(){if(busy||revealed)return;if(level==="facil"){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
@@ -162,7 +187,7 @@ function renderScoreCard(result) {
   }
 
   ctx.textAlign = "center";
-  text("ACERTO O FILME", 540, 286, 900, 70, "#fff8ed", 890);
+  text("ACERTE O FILME", 540, 286, 900, 70, "#fff8ed", 890);
   text("PELO FRAME · " + levelNames[level].toUpperCase(), 540, 342, 800, 31, "#a5ea9c", 850);
   ctx.fillStyle = "#f0ffe71b";
   ctx.fillRect(110, 381, 860, 2);
@@ -219,10 +244,10 @@ function showResults() {
 
 async function shareScore() {
   const link = quizLink();
-  const title = "Acerto o Filme pelo Frame · AllanWoodTV";
+  const title = "Acerte o Filme pelo Frame · AllanWoodTV";
   const label = score + " de " + questions.length;
   const lead = playerName ? playerName + " fez " : "Fiz ";
-  const message = lead + label + " no quiz Acerto o Filme pelo Frame do AllanWoodTV, nível " + levelNames[level] + "!";
+  const message = lead + label + " no quiz Acerte o Filme pelo Frame do AllanWoodTV, nível " + levelNames[level] + "!";
   const payload = { title, text: message, url: link };
   const withImage = scoreFile && navigator.canShare?.({ files: [scoreFile] });
 

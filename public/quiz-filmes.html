@@ -2,15 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111812">
-<title>Acerto o Filme pelo Frame · AllanWoodTV</title>
+<title>Acerte o Filme pelo Frame · AllanWoodTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=1"><script type="module" src="quiz-filmes.js?v=1"></script>
+<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=2"><script type="module" src="quiz-filmes.js?v=2"></script>
+<link rel="stylesheet" href="quiz-titles.css?v=1"><script type="module" src="quiz-titles.js?v=1"></script>
 </head>
 <body>
 <header class="site-bar"><a class="back" href="./">‹ Quizzes</a><a class="brand" href="./"><img src="assets/interface/allan-hero.webp" alt="" width="34" height="34"><span>ALLAN<span>WOOD</span>TV</span></a><button class="quiet fullscreen" id="fullscreen" type="button" hidden>⛶ <span>Tela cheia</span></button></header>
 <main id="game">
 <section class="screen welcome" id="welcome">
- <div class="welcome-title"><p class="eyebrow">Quizzes AllanWoodTV</p><h1 id="welcome-title" tabindex="-1">Acerto o<br><em>Filme</em></h1><p class="subtitle">pelo Frame</p><div class="film-strip" aria-hidden="true"><img src="assets/quiz-frames/frozen-poster.webp" alt=""><img src="assets/quiz-frames/teen-beach-movie-poster.webp" alt=""><img src="assets/quiz-frames/coraline-poster.webp" alt=""></div></div>
+ <div class="welcome-title"><p class="eyebrow">Quizzes AllanWoodTV</p><h1 id="welcome-title" tabindex="-1"><span class="film-title-lead">Acerte o Filme</span><em>pelo Frame</em></h1><div class="film-strip" aria-hidden="true"><img src="assets/quiz-frames/frozen-poster.webp" alt=""><img src="assets/quiz-frames/teen-beach-movie-poster.webp" alt=""><img src="assets/quiz-frames/coraline-poster.webp" alt=""></div></div>
  <div class="rules panel"><p class="eyebrow">21 filmes</p><h2>Como jogar</h2><ol><li>Observe a cena e descubra de qual filme ela é.</li><li>Escolha sua dificuldade. Os frames mudam de acordo com o nível.</li><li>Confirme sua resposta para revelar o filme. Complete todas as rodadas e compartilhe seu placar!</li></ol>
  <form class="start-form" id="start-form"><label for="player-name">Nome ou apelido <span>(opcional)</span></label><input id="player-name" type="text" maxlength="40" autocomplete="nickname" placeholder="Como você quer aparecer no placar?">
  <fieldset class="levels"><legend>Escolha a dificuldade</legend><label><input name="level" type="radio" value="facil" checked><span><strong>Fácil</strong><small>8 capas para escolher</small></span></label><label><input name="level" type="radio" value="medio"><span><strong>Médio</strong><small>Digite · com dica</small></span></label><label><input name="level" type="radio" value="dificil"><span><strong>Difícil</strong><small>Digite · sem dica</small></span></label></fieldset>

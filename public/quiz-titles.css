@@ -1,0 +1,33 @@
+/* Preserve complete names: smaller typography when there is room to keep a
+   single line; otherwise use natural, balanced line breaks between words. */
+#reveal-title,#series,.card-name,.film-choice span,#choices .quiet,
+#choices .quiet small,#stinger-title,.stinger-face span,
+#suggestions li span,#selection,#picked,#answer-detail{
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+  white-space:normal;
+}
+#reveal-title,#series,.card-name,.film-choice span,#stinger-title,.stinger-face span{
+  text-wrap:balance;
+}
+#reveal-title,#series,.card-name,.film-choice span,#stinger-title{width:100%;min-width:0}
+#reveal-title{line-height:1.12;letter-spacing:-.032em}
+#series{line-height:1.2}
+#choices .quiet{min-width:0}
+.card-name,.film-choice span{line-height:1.22}
+.movie-reveal>div,.identity>div{min-width:0}
+.identity>div{flex:1}
+.identity #cover{flex-shrink:0}
+.reveal-copy{min-width:0}
+#stinger-title{
+  display:block;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+  line-height:1.12;
+}
+.stinger-caption{height:auto;min-height:calc(var(--stinger-title-size) * 2.25 + 26px)}
+#suggestions li span{min-width:0;flex:1}
+#suggestions li small{flex-shrink:0}
+
+.character-option-name{display:block;width:100%;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.18}
