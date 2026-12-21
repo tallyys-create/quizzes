@@ -182,9 +182,24 @@ async function reveal(guess,raw){
   if(busy||revealed||screen!=="question")return;busy=true;revealed=true;$("confirm").disabled=true;$("skip").disabled=true;clearSuggestions();
   const right=byId.get(questions[index].id),success=guess?.id===right.id;const earned=success?pointValues[stage]:0;score+=earned;if(success){correctCount++;hits[stage]++}updateScore();
   const animated=!reduce.matches&&!document.hidden,overlay=$("stinger-overlay"),center=overlay.querySelector(".stinger-center"),ring=overlay.querySelector(".countdown-ring");
-  if(animated){$("question").inert=true;center.className="stinger-center";ring.textContent="?";$("stinger-text").textContent="Revelando…";overlay.hidden=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));overlay.classList.add("active");sfx("suspense");await wait(620);center.className="stinger-center "+(success?"success":"fail");ring.textContent=success?"✓":"×";$("stinger-text").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";sfx(success?"correct":"wrong");await wait(580)}else sfx(success?"correct":"wrong");
+  // Cinematic curtain: each panel closes, the spot reveals the verdict,
+  // then the panels open over the already-prepared result screen.
+  if(animated){
+    $("question").inert=true;overlay.classList.remove("active","lit","resolved","opening");
+    center.className="stinger-center";ring.textContent="?";$("stinger-text").textContent="Revelando…";$("stinger-points-awarded").hidden=true;
+    overlay.hidden=false;
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    overlay.classList.add("active");sfx("suspense");
+    await wait(400);overlay.classList.add("lit");
+    await wait(260);
+    center.className="stinger-center "+(success?"success":"fail");ring.textContent=success?"✓":"×";
+    $("stinger-text").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";
+    $("stinger-points-awarded").textContent="+"+earned+" pts";
+    $("stinger-points-awarded").hidden=false;overlay.classList.add("resolved");
+    sfx(success?"correct":"wrong");await wait(570);
+  }else sfx(success?"correct":"wrong");
   $("play").hidden=true;$("hint-box").hidden=true;$("frame-nav").hidden=true;$("answer").hidden=false;$("earned-points").textContent="+"+earned+" pts";$("answer").dataset.correct=String(success);$("verdict-symbol").textContent=success?"✓":"×";$("verdict").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";$("reveal-title").textContent=right.title;$("answer-year").textContent=right.year;$("answer-cover").alt="Capa de "+right.title;$("picked").textContent=raw?"Sua resposta: "+(guess?.title||raw):"Você deixou esta pergunta em branco.";$("next-round").textContent=index+1===questions.length?"Ver resultado →":"Próxima pergunta →";
-  if(animated){overlay.classList.remove("active");await wait(380);overlay.hidden=true;$("question").inert=false}
+  if(animated){overlay.classList.add("opening");overlay.classList.remove("active","lit");await wait(510);overlay.hidden=true;overlay.classList.remove("opening","resolved");$("question").inert=false}
   $("skip").disabled=false;busy=false;$("reveal-title").focus({preventScroll:true});
 }
 $("next-round").onclick=()=>{if(busy||!revealed)return;if(index+1===questions.length)showResults();else{sfx("click");displayRound(index+1,$("next-round"))}};

@@ -4,7 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111812">
 <title>Acerte o Filme pelo Frame · AllanWoodTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=3"><script type="module" src="quiz-filmes.js?v=3"></script>
+<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=4"><script type="module" src="quiz-filmes.js?v=4"></script>
+<link rel="preload" as="image" href="assets/interface/curtain-velvet.webp">
 <link rel="stylesheet" href="quiz-titles.css?v=1"><script type="module" src="quiz-titles.js?v=1"></script>
 </head>
 <body>
@@ -29,6 +30,6 @@
 </section>
 <section class="screen results" id="results" hidden><div class="panel result-copy"><div class="result-summary"><p class="eyebrow">Resultado final</p><h2 id="results-title" tabindex="-1">Seu placar</h2><p id="result-player" class="result-player" hidden></p><p id="total" class="total"></p><p id="accuracy" class="subtitle"></p><div id="score-breakdown" class="point-guide" aria-label="Acertos por pontuação"><div><strong id="hits-100">0</strong><span>100 pts</span></div><div><strong id="hits-70">0</strong><span>70 pts</span></div><div><strong id="hits-50">0</strong><span>50 pts</span></div></div><div class="result-actions"><button id="share" class="primary" type="button" disabled>Compartilhar pontuação ↗</button><a id="download-score" class="quiet download-score" download="placar-allanwoodtv-filmes.png" hidden>↓ Baixar imagem</a><button id="restart" class="quiet" type="button">↻ Jogar de novo</button></div><p id="share-status" class="muted" role="status"></p><textarea id="share-copy" aria-label="Texto para copiar e compartilhar" readonly hidden></textarea></div><figure class="score-preview" id="score-preview" hidden><img id="score-image" width="1080" height="1080" alt="Cartão de pontuação para compartilhar"></figure></div></section>
 </main>
-<div id="stinger-overlay" aria-hidden="true" hidden><div class="stinger-curtain left"></div><div class="stinger-curtain right"></div><div class="stinger-center"><div class="countdown-ring">?</div><strong id="stinger-text">Revelando…</strong></div></div>
+<div id="stinger-overlay" aria-hidden="true" hidden><div class="stinger-curtain left"></div><div class="stinger-curtain right"></div><div class="stinger-spotlight"></div><div class="stinger-center"><div class="countdown-ring">?</div><strong id="stinger-text">Revelando…</strong><span id="stinger-points-awarded" hidden></span></div></div>
 <dialog id="frame-dialog" aria-label="Cena ampliada"><button id="close-frame" class="quiet" type="button">Fechar ×</button><img id="large-frame" alt="Cena ampliada"></dialog>
 </body></html>
