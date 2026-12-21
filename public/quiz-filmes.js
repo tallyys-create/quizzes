@@ -1,6 +1,6 @@
 import {catalog,rounds,extraPosterIds} from "./quiz-filmes-data.js?v=2";
 import {createSearch} from "./quiz-filmes-search.js?v=1";
-import {installSounds,sfx} from "./quiz-sounds.js?v=1";
+import {installSounds,sfx,stopSfx,animateScore,animateEntry} from "./quiz-sounds.js?v=2";
 const $=id=>document.getElementById(id);
 installSounds();
 const byId=new Map(catalog.map(f=>[f.id,f]));
@@ -146,7 +146,7 @@ async function unlockHelp(){
   busy=true;button.disabled=true;$("confirm").disabled=true;$("skip").disabled=true;$("guess").disabled=true;status.hidden=true;button.textContent="Carregando próximo frame…";
   if(!afterWrong)feedback.hidden=true;
   try{
-    const photos=await prepare(q,next);
+    const [photos]=await Promise.all([prepare(q,next),afterWrong&&!document.hidden?wait(760):Promise.resolve()]);
     currentPhotos.frames[next]=photos.frame;stage=next;
     if(afterWrong){selected=null;$("guess").value="";$("search-status").textContent="";clearSuggestions()}
     if(stage===2){selected=null;clearSuggestions();installChoices(q,photos.covers)}
@@ -155,8 +155,9 @@ async function unlockHelp(){
     if(afterWrong){
       feedback.textContent="Resposta incorreta. Tente novamente valendo "+pointValues[stage]+" pontos!";
       feedback.hidden=false;
-    }else sfx("click");
-    warm();
+    }
+    animateEntry($("frame-box"),"quiz-frame-arrive");
+    sfx("hint");warm();
   }catch{
     status.hidden=false;status.textContent=afterWrong?"Não foi possível carregar o próximo frame. Tente carregar novamente para continuar.":"Não foi possível carregar a pista. Tente novamente. Sua pontuação ainda não mudou.";
     renderStage();
@@ -179,7 +180,7 @@ async function displayRound(i,button){
     $("answer").hidden=true;$("play").hidden=false;$("frame-nav").hidden=false;
     $("round-label").textContent="Pergunta "+(index+1)+" de "+questions.length;$("round-progress").value=index+1;$("round-progress").max=questions.length;
     $("choices").replaceChildren();$("guess").value="";$("guess").disabled=false;$("attempt-status").hidden=true;$("search-status").textContent="";clearSuggestions();$("confirm").disabled=true;$("skip").disabled=false;$("help-status").hidden=true;
-    renderStage();showFrame(0);showScreen("question","question-title");
+    renderStage();showFrame(0);showScreen("question","question-title");animateEntry($("question"));if(i>0)sfx("transition");
     const keep=new Set(questions.slice(index,index+2).flatMap(q=>[0,1,2].map(n=>q.id+"-"+n)));for(const key of prepared.keys())if(!keep.has(key))prepared.delete(key);
     warm();
   }catch{status.hidden=false;status.textContent="Não foi possível carregar as imagens. Tente novamente."}
@@ -199,33 +200,36 @@ async function reveal(guess,raw){
   if(!success&&stage<2){
     attemptAdvance=true;selected=null;$("guess").value="";$("search-status").textContent="";clearSuggestions();
     $("attempt-status").textContent="Resposta incorreta. Liberando o próximo frame…";$("attempt-status").hidden=false;
-    sfx("wrong");await unlockHelp();return;
+    busy=true;$("guess").disabled=true;$("confirm").disabled=true;$("unlock-help").disabled=true;
+    sfx("confirm");if(!document.hidden&&!reduce.matches)await wait(165);
+    busy=false;sfx("wrong");await unlockHelp();return;
   }
   busy=true;revealed=true;$("confirm").disabled=true;$("skip").disabled=true;clearSuggestions();
   const earned=success?pointValues[stage]:0;score+=earned;if(success){correctCount++;hits[stage]++}updateScore();
+  sfx("confirm");
   const animated=!reduce.matches&&!document.hidden,overlay=$("stinger-overlay"),center=overlay.querySelector(".stinger-center"),ring=overlay.querySelector(".countdown-ring");
   // Cinematic curtain: each panel closes, the spot reveals the verdict,
   // then the panels open over the already-prepared result screen.
   if(animated){
-    $("question").inert=true;overlay.classList.remove("active","lit","resolved","opening");
+    $("question").inert=true;await wait(165);overlay.classList.remove("active","lit","resolved","opening");
     center.className="stinger-center";ring.textContent="?";$("stinger-text").textContent="Revelando…";$("stinger-points-awarded").hidden=true;
     overlay.hidden=false;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    overlay.classList.add("active");sfx("suspense");
-    await wait(400);overlay.classList.add("lit");
-    await wait(260);
+    overlay.classList.add("active");sfx("curtain-close");
+    await wait(690);overlay.classList.add("lit");sfx("suspense");
+    await wait(760);
     center.className="stinger-center "+(success?"success":"fail");ring.textContent=success?"✓":"×";
     $("stinger-text").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";
     $("stinger-points-awarded").textContent="+"+earned+" pts";
     $("stinger-points-awarded").hidden=false;overlay.classList.add("resolved");
-    sfx(success?"correct":"wrong");await wait(570);
+    sfx(success?"correct":"wrong");await wait(850);
   }else sfx(success?"correct":"wrong");
   $("play").hidden=true;$("hint-box").hidden=true;$("frame-nav").hidden=true;$("answer").hidden=false;$("earned-points").textContent="+"+earned+" pts";$("answer").dataset.correct=String(success);$("verdict-symbol").textContent=success?"✓":"×";$("verdict").textContent=success?"Você acertou!":raw?"Você errou!":"Você passou";$("reveal-title").textContent=right.title;$("answer-year").textContent=right.year;$("answer-cover").alt="Capa de "+right.title;$("picked").textContent=raw?"Sua resposta: "+(guess?.title||raw):"Você deixou esta pergunta em branco.";$("next-round").textContent=index+1===questions.length?"Ver resultado →":"Próxima pergunta →";
-  if(animated){overlay.classList.add("opening");overlay.classList.remove("active","lit");await wait(510);overlay.hidden=true;overlay.classList.remove("opening","resolved");$("question").inert=false}
+  if(animated){overlay.classList.add("opening");overlay.classList.remove("active","lit");sfx("curtain-open");await wait(640);overlay.hidden=true;overlay.classList.remove("opening","resolved");$("question").inert=false}
   $("skip").disabled=false;busy=false;$("reveal-title").focus({preventScroll:true});
 }
-$("next-round").onclick=()=>{if(busy||!revealed)return;if(index+1===questions.length)showResults();else{sfx("click");displayRound(index+1,$("next-round"))}};
-$("restart").onclick=()=>{clearScoreCard();gameSerial++;prepared.clear();sfx("click");showScreen("welcome","welcome-title")};
+$("next-round").onclick=()=>{if(busy||!revealed)return;if(index+1===questions.length)showResults();else{displayRound(index+1,$("next-round"))}};
+$("restart").onclick=()=>{stopSfx();clearScoreCard();gameSerial++;prepared.clear();sfx("click");showScreen("welcome","welcome-title")};
 $("expand-frame").onclick=()=>{$("large-frame").src=$("frame").src;$("frame-dialog").showModal();sfx("click")};
 $("close-frame").onclick=()=>$("frame-dialog").close();
 $("fullscreen").hidden=!document.fullscreenEnabled;
@@ -326,7 +330,6 @@ function quizLink() {
 }
 
 function showResults() {
-  sfx("results");
   prepared.clear();
   clearScoreCard();
   $("total").textContent = pointsFormat.format(score) + " pts";
@@ -337,6 +340,8 @@ function showResults() {
   $("share-status").textContent = "";
   $("share-copy").hidden = true;
   showScreen("results", "results-title");
+  animateEntry($("results"));
+  animateScore($("total"),score,n=>pointsFormat.format(n)+" pts",score===questions.length*100);
   prepareScoreCard({ name: playerName, correct: correctCount, points: score, total: questions.length, link: quizLink() });
 }
 

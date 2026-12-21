@@ -1,4 +1,4 @@
-import { sfx, installSounds } from "./quiz-sounds.js?v=1";
+import { sfx, installSounds, stopSfx, animateScore, animateEntry } from "./quiz-sounds.js?v=2";
 installSounds();
 const SCORING = [
   { seconds: 5, points: 100 },
@@ -237,6 +237,8 @@ async function startRound(trigger) {
     posters.replaceChildren(...entry.cards);
     updateChoice();
     showScreen("question", "question-title");
+    animateEntry($("question"));
+    if(origin==="reveal")sfx("transition");
     updatePosterStatus();
     // Never load the whole catalogue. Keep only the current and following round.
     for (const [old, item] of preparedRounds) {
@@ -274,6 +276,7 @@ function durationButton(option) {
 
 async function playClip(option) {
   if (transitioning || screen !== "question") return;
+  stopSfx();
   stopClip();
   const serial = soundRequest;
   const question = questions[roundIndex];
@@ -558,8 +561,10 @@ async function animateAnswer(chosen, answer, isCorrect, points) {
   target.style.setProperty("--from-scale", canMorph
     ? String(Math.min(sourceBox.width/targetBox.width, sourceBox.height/targetBox.height)) : ".85");
   stinger.classList.add("active");
+  sfx("transition");
   await wait(410);
   stinger.classList.add("flipped");
+  sfx("flip");
   await wait(195);
   $("stinger-status").textContent = isCorrect ? "Você acertou!" : "Você errou!";
   $("stinger-title").textContent = answer.title;
@@ -568,7 +573,8 @@ async function animateAnswer(chosen, answer, isCorrect, points) {
   $("stinger-mark").textContent = isCorrect ? "✓" : "×";
   $("stinger-mark").hidden = false;
   stinger.classList.add("resolved");
-  await wait(320);
+  sfx(isCorrect?"correct":"wrong");
+  await wait(860);
 }
 
 async function reveal() {
@@ -582,7 +588,7 @@ async function reveal() {
   const answer = lookup.get(current.answerId);
   const isCorrect = chosen.id === answer.id;
   const points = isCorrect ? heard.points : 0;
-  sfx(isCorrect ? "correct" : "wrong");
+  sfx("confirm");
   let animated = !reducedMotion.matches && !document.hidden;
 
   try {
@@ -591,12 +597,14 @@ async function reveal() {
       // restored on the real reveal screen.
       $("question").inert = true;
       try {
+        await wait(160);
         await animateAnswer(chosen, answer, isCorrect, points);
       } catch {
         animated = false;
         resetStinger();
       }
     }
+    if(!animated){sfx(isCorrect?"correct":"wrong");if(!document.hidden)await wait(850)}
     score += points;
     correctCount += Number(isCorrect);
     $("verdict").textContent = isCorrect ? "Você acertou!" : "Você errou!";
@@ -618,13 +626,14 @@ async function reveal() {
     // On devices that reject delayed autoplay the existing tap-to-play fallback
     // leaves the video at its beginning with all controls available.
     if (animated) stinger.classList.add("leaving");
+    if (animated) await wait(300);
+    stopSfx();
     video.play().catch(() => {
       if (screen === "reveal" && questions[roundIndex] === current) {
         $("video-status").textContent = "Toque no vídeo para assistir à abertura.";
         $("video-status").hidden = false;
       }
     });
-    if (animated) await wait(320);
   } finally {
     resetStinger();
     $("question").inert = false;
@@ -727,7 +736,6 @@ function quizLink() {
 }
 
 function showResults() {
-  sfx("results");
   clearScoreCard();
   const points = document.createElement("span");
   points.textContent = " pts";
@@ -738,6 +746,9 @@ function showResults() {
   $("share-status").textContent = "";
   $("share-copy").hidden = true;
   showScreen("results", "results-title");
+  animateEntry($("results"));
+  $("total").dataset.scoreUnit="pts";
+  animateScore($("total"),score,n=>number.format(n)+" pts",score===questions.length*SCORING[0].points);
   prepareScoreCard({ name: playerName, score, correct: correctCount, total: questions.length, link: quizLink() });
 }
 

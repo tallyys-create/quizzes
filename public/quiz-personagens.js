@@ -1,4 +1,4 @@
-import { sfx, installSounds } from "./quiz-sounds.js?v=1";
+import { sfx, installSounds, stopSfx, animateScore, animateEntry } from "./quiz-sounds.js?v=2";
 installSounds();
 import shows from "./personagens.js?v=5";
 
@@ -415,6 +415,8 @@ async function startRound(index, button){
     installRound(round,photos);
     options(shuffle(round.options));
     showScreen("question","question-title");
+    animateEntry($("question"));
+    if(index>0)sfx("transition");
     alignExpand();
     // Drop previous rounds and keep a small, rolling prefetch window.
     const keep=new Set(questions.slice(current,current+3).map(item=>item.id));
@@ -431,35 +433,50 @@ async function startRound(index, button){
   }
 }
 
-function reveal(guess){
-  if(revealed || screen!=="question") return;
+async function reveal(guess){
+  if(revealed || loadingRound || screen!=="question") return;
   revealed=true;
   const right=questions[current].options[0];
   const success=guess===right;
   if(success) correctCount++;
-  sfx(success ? "correct" : "wrong");
-  updateScore();
-  $("play").hidden=true;
-  $("answer").hidden=false;
-  $("flip").classList.add("turned");
-  $("hint").setAttribute("aria-hidden","true");
-  $("full").removeAttribute("aria-hidden");
-  $("full").alt=right.label;
-  alignExpand();
-  $("verdict").dataset.correct=success;
-  $("verdict").textContent=success?"✓ Você acertou!":guess?"Você errou!":"Você passou";
-  $("reveal-title").textContent=right.name;
-  $("series").textContent=right.show.title;
-  $("picked").textContent=guess?"Sua escolha: "+guess.label:"Você deixou esta pergunta em branco.";
-  $("next-round").textContent=current+1===questions.length?"Ver resultado →":"Próxima pergunta →";
-  window.scrollTo(0,0);
-  $("reveal-title").focus({preventScroll:true});
+  const animated=!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("confirm").disabled=true;$("skip").disabled=true;
+  $("question").inert=true;
+  try{
+    sfx("confirm");
+    if(animated)await new Promise(r=>setTimeout(r,165));
+    $("flip").classList.add("turned");
+    if(animated){
+      await new Promise(r=>setTimeout(r,175));
+      sfx("flip");
+      await new Promise(r=>setTimeout(r,200));
+    }
+    $("hint").setAttribute("aria-hidden","true");
+    $("full").removeAttribute("aria-hidden");
+    $("full").alt=right.label;
+    updateScore();
+    $("play").hidden=true;
+    $("verdict").dataset.correct=success;
+    $("verdict").textContent=success?"✓ Você acertou!":guess?"Você errou!":"Você passou";
+    $("reveal-title").textContent=right.name;
+    $("series").textContent=right.show.title;
+    $("picked").textContent=guess?"Sua escolha: "+guess.label:"Você deixou esta pergunta em branco.";
+    $("next-round").textContent=current+1===questions.length?"Ver resultado →":"Próxima pergunta →";
+    $("answer").hidden=false;
+    sfx(success?"correct":"wrong");
+    alignExpand();
+    if(animated)await new Promise(r=>setTimeout(r,330));
+  }finally{
+    $("question").inert=false;$("skip").disabled=false;
+    window.scrollTo(0,0);
+    $("reveal-title").focus({preventScroll:true});
+  }
 }
 $("confirm").onclick=()=>{if(selected) reveal(selected)};
 $("skip").onclick=()=>reveal(null);
 $("next-round").onclick=()=>{
   if(loadingRound||!revealed)return;
-  if(current+1<questions.length){sfx("click");startRound(current+1,$("next-round"));}
+  if(current+1<questions.length){startRound(current+1,$("next-round"));}
   else showResults();
 };
 $("start-form").onsubmit=e=>{
@@ -471,7 +488,7 @@ $("start-form").onsubmit=e=>{
   startRound(0,$("start"));
 };
 $("round-count").textContent=rounds.length+" perguntas · 8 alternativas";
-$("restart").onclick=()=>{clearScoreCard();prepareGame();showScreen("welcome","welcome-title")};
+$("restart").onclick=()=>{stopSfx();clearScoreCard();prepareGame();showScreen("welcome","welcome-title")};
 prepareGame();
 $("share").onclick=shareScore;
 
@@ -568,7 +585,6 @@ function quizLink() {
 }
 
 function showResults() {
-  sfx("results");
   clearScoreCard();
   $("total").textContent = correctCount + "/" + questions.length;
   $("result-player").textContent = playerName;
@@ -577,6 +593,8 @@ function showResults() {
   $("share-status").textContent = "";
   $("share-copy").hidden = true;
   showScreen("results", "results-title");
+  animateEntry($("results"));
+  animateScore($("total"),correctCount,n=>n+"/"+questions.length,correctCount===questions.length);
   prepareScoreCard({ name: playerName, correct: correctCount, total: questions.length, link: quizLink() });
 }
 

@@ -8,7 +8,7 @@ h1{font-size:clamp(3rem,7.2vw,7.2rem);line-height:.96}
 .stage>*{min-width:0}
 .photo{position:relative;perspective:1400px;width:min(100%,max(380px,calc(105dvh - 55px)));margin:auto}
 #flip{position:relative;transform-style:preserve-3d;height:min(82dvh,max(475px,calc(100dvh - 135px)))}
-#flip.turned{transform:rotateY(180deg);transition:transform .75s cubic-bezier(.2,.65,.28,1)}
+#flip.turned{transform:rotateY(180deg);transition:transform .75s cubic-bezier(.41,.05,.59,.95)}
 #flip img{display:block;position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:20px;backface-visibility:hidden;box-shadow:0 10px 30px #0005}
 #full{transform:rotateY(180deg)}
 .stage h2{font-size:clamp(2rem,3.6vw,3.6rem)}
@@ -19,7 +19,7 @@ h1{font-size:clamp(3rem,7.2vw,7.2rem);line-height:.96}
 .identity{display:flex;align-items:center;gap:18px;margin-block:22px}
 #cover{width:28%;border-radius:12px;box-shadow:0 8px 18px #0004}
 #picked{color:var(--muted);margin-bottom:18px}
-#answer{animation:appear .45s .32s both}
+#answer{animation:appear .40s both}
 @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:760px){
   h1{font-size:clamp(2.5rem,13vw,4rem)}
