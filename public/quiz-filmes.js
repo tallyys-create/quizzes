@@ -17,7 +17,7 @@ const decoyUses=new Map();
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const screens=["welcome","question","results"];
-let screen="welcome",stage=0,frameIndex=0,currentPhotos=null,playerName="",questions=[],index=0,score=0,correctCount=0,hits=[0,0,0],selected=null,revealed=false,busy=false,gameSerial=0,suggestions=[],activeSuggestion=-1;
+let screen="welcome",stage=0,frameIndex=0,currentPhotos=null,playerName="",questions=[],index=0,score=0,correctCount=0,hits=[0,0,0],selected=null,revealed=false,busy=false,attemptAdvance=false,gameSerial=0,suggestions=[],activeSuggestion=-1;
 let scoreFile=null,scoreImageUrl="";
 const prepared=new Map();
 function shuffle(list){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -129,6 +129,7 @@ function renderStage(){
   $("hint-box").hidden=stage<1;$("hint-text").textContent=stage>=1?q.hint:"";
   $("choices").hidden=stage<2;$("guess-form").hidden=stage>=2;
   $("help-box").hidden=stage>=2;
+  $("skip").hidden=stage<2;
   const button=$("unlock-help");
   if(stage<2){
     const label=document.createElement("span"),points=document.createElement("strong");
@@ -141,18 +142,30 @@ function renderStage(){
 }
 async function unlockHelp(){
   if(busy||revealed||screen!=="question"||stage>=2)return;
-  const next=stage+1,button=$("unlock-help"),q=questions[index],status=$("help-status");
-  busy=true;button.disabled=true;$("confirm").disabled=true;$("skip").disabled=true;status.hidden=true;button.textContent="Carregando próximo frame…";
+  const next=stage+1,button=$("unlock-help"),q=questions[index],status=$("help-status"),feedback=$("attempt-status"),afterWrong=attemptAdvance;
+  busy=true;button.disabled=true;$("confirm").disabled=true;$("skip").disabled=true;$("guess").disabled=true;status.hidden=true;button.textContent="Carregando próximo frame…";
+  if(!afterWrong)feedback.hidden=true;
   try{
     const photos=await prepare(q,next);
     currentPhotos.frames[next]=photos.frame;stage=next;
+    if(afterWrong){selected=null;$("guess").value="";$("search-status").textContent="";clearSuggestions()}
     if(stage===2){selected=null;clearSuggestions();installChoices(q,photos.covers)}
-    renderStage();showFrame(stage);sfx("click");warm();
+    attemptAdvance=false;
+    renderStage();showFrame(stage);
+    if(afterWrong){
+      feedback.textContent="Resposta incorreta. Tente novamente valendo "+pointValues[stage]+" pontos!";
+      feedback.hidden=false;
+    }else sfx("click");
+    warm();
   }catch{
-    status.hidden=false;status.textContent="Não foi possível carregar a pista. Tente novamente. Sua pontuação ainda não mudou.";
+    status.hidden=false;status.textContent=afterWrong?"Não foi possível carregar o próximo frame. Tente carregar novamente para continuar.":"Não foi possível carregar a pista. Tente novamente. Sua pontuação ainda não mudou.";
     renderStage();
   }finally{
-    busy=false;$("skip").disabled=false;$("confirm").disabled=stage===2?!selected:!$("guess").value.trim();button.disabled=stage>=2;
+    busy=false;$("guess").disabled=attemptAdvance;$("skip").disabled=attemptAdvance;$("confirm").disabled=attemptAdvance||(stage===2?!selected:!$("guess").value.trim());button.disabled=stage>=2;
+  }
+  if(afterWrong&&!attemptAdvance){
+    if(stage===2)$("choices").querySelector("button")?.focus({preventScroll:true});
+    else $("guess").focus({preventScroll:true});
   }
 }
 $("unlock-help").onclick=unlockHelp;
@@ -161,11 +174,11 @@ async function displayRound(i,button){
   busy=true;const old=button.textContent,status=i===0?$("start-load-status"):$("next-load-status");button.disabled=true;button.textContent="Carregando imagens…";status.hidden=true;
   try{
     const q=questions[i],photos=await prepare(q,0);
-    index=i;stage=0;frameIndex=0;selected=null;revealed=false;currentPhotos={frames:[photos.frame]};
+    index=i;stage=0;frameIndex=0;selected=null;revealed=false;attemptAdvance=false;currentPhotos={frames:[photos.frame]};
     const cover=photos.cover.cloneNode();cover.id="answer-cover";cover.alt="Capa do filme";$("answer-cover").replaceWith(cover);
     $("answer").hidden=true;$("play").hidden=false;$("frame-nav").hidden=false;
     $("round-label").textContent="Pergunta "+(index+1)+" de "+questions.length;$("round-progress").value=index+1;$("round-progress").max=questions.length;
-    $("choices").replaceChildren();$("guess").value="";$("search-status").textContent="";clearSuggestions();$("confirm").disabled=true;$("skip").disabled=false;$("help-status").hidden=true;
+    $("choices").replaceChildren();$("guess").value="";$("guess").disabled=false;$("attempt-status").hidden=true;$("search-status").textContent="";clearSuggestions();$("confirm").disabled=true;$("skip").disabled=false;$("help-status").hidden=true;
     renderStage();showFrame(0);showScreen("question","question-title");
     const keep=new Set(questions.slice(index,index+2).flatMap(q=>[0,1,2].map(n=>q.id+"-"+n)));for(const key of prepared.keys())if(!keep.has(key))prepared.delete(key);
     warm();
@@ -176,11 +189,20 @@ $("start-form").addEventListener("submit",e=>{
   e.preventDefault();if(busy)return;playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;correctCount=0;hits=[0,0,0];index=0;stage=0;gameSerial++;prepared.clear();decoyUses.clear();
   questions=shuffle(rounds).map(r=>({...r,options:decoys(r)}));sfx("start");displayRound(0,$("start"));
 });
-function confirmGuess(){if(busy||revealed)return;if(stage===2){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
-$("confirm").onclick=confirmGuess;$("skip").onclick=()=>reveal(null,"");
+function confirmGuess(){if(busy||revealed||attemptAdvance)return;if(stage===2){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
+$("confirm").onclick=confirmGuess;$("skip").onclick=()=>{if(stage===2)reveal(null,"")};
 async function reveal(guess,raw){
-  if(busy||revealed||screen!=="question")return;busy=true;revealed=true;$("confirm").disabled=true;$("skip").disabled=true;clearSuggestions();
-  const right=byId.get(questions[index].id),success=guess?.id===right.id;const earned=success?pointValues[stage]:0;score+=earned;if(success){correctCount++;hits[stage]++}updateScore();
+  if(busy||revealed||attemptAdvance||screen!=="question")return;
+  const right=byId.get(questions[index].id),success=guess?.id===right.id;
+  // A failed guess consumes only the current clue, never the entire round.
+  // Lock retrying that clue even if the next image fails to load.
+  if(!success&&stage<2){
+    attemptAdvance=true;selected=null;$("guess").value="";$("search-status").textContent="";clearSuggestions();
+    $("attempt-status").textContent="Resposta incorreta. Liberando o próximo frame…";$("attempt-status").hidden=false;
+    sfx("wrong");await unlockHelp();return;
+  }
+  busy=true;revealed=true;$("confirm").disabled=true;$("skip").disabled=true;clearSuggestions();
+  const earned=success?pointValues[stage]:0;score+=earned;if(success){correctCount++;hits[stage]++}updateScore();
   const animated=!reduce.matches&&!document.hidden,overlay=$("stinger-overlay"),center=overlay.querySelector(".stinger-center"),ring=overlay.querySelector(".countdown-ring");
   // Cinematic curtain: each panel closes, the spot reveals the verdict,
   // then the panels open over the already-prepared result screen.

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111812">
 <title>Acerte o Filme pelo Frame · AllanWoodTV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=4"><script type="module" src="quiz-filmes.js?v=4"></script>
+<link rel="stylesheet" href="quiz-aberturas.css?v=3"><link rel="stylesheet" href="quiz-filmes.css?v=4"><script type="module" src="quiz-filmes.js?v=5"></script>
 <link rel="preload" as="image" href="assets/interface/curtain-velvet.webp">
 <link rel="stylesheet" href="quiz-titles.css?v=1"><script type="module" src="quiz-titles.js?v=1"></script>
 </head>
@@ -13,7 +13,7 @@
 <main id="game">
 <section class="screen welcome" id="welcome">
  <div class="welcome-title"><p class="eyebrow">Quizzes AllanWoodTV</p><h1 id="welcome-title" tabindex="-1"><span class="film-title-lead">Acerte o Filme</span><em>pelo Frame</em></h1><div class="film-strip" aria-hidden="true"><img src="assets/quiz-frames/frozen-poster.webp" alt=""><img src="assets/quiz-frames/teen-beach-movie-poster.webp" alt=""><img src="assets/quiz-frames/coraline-poster.webp" alt=""></div></div>
- <div class="rules panel"><p class="eyebrow">21 filmes</p><h2>Como jogar</h2><ol><li>Comece com um frame difícil e tente descobrir o filme.</li><li>Se precisar, libere novas pistas. Cada ajuda reduz o valor da rodada.</li><li>Confirme sua resposta uma única vez. Acerte o máximo de filmes e compartilhe seu placar!</li></ol>
+ <div class="rules panel"><p class="eyebrow">21 filmes</p><h2>Como jogar</h2><ol><li>Comece com um frame difícil e tente descobrir o filme.</li><li>Se errar ou precisar de ajuda, o próximo frame será liberado e a rodada valerá menos pontos.</li><li>Você pode tentar uma vez por etapa. O filme só é revelado ao acertar ou após a última tentativa.</li></ol>
  <form class="start-form" id="start-form"><label for="player-name">Nome ou apelido <span>(opcional)</span></label><input id="player-name" type="text" maxlength="40" autocomplete="nickname" placeholder="Como você quer aparecer no placar?">
  <div class="point-guide" aria-label="Pontuação por etapa"><div><strong>100 <small>pts</small></strong><span>1º frame</span></div><div><strong>70 <small>pts</small></strong><span>2º frame + dica</span></div><div><strong>50 <small>pts</small></strong><span>3º frame + 10 capas</span></div></div>
  <button class="primary" id="start" type="submit">▶ Jogar</button><p id="start-load-status" class="muted" role="status" hidden></p></form></div>
@@ -22,9 +22,9 @@
  <div class="round-info"><p id="round-label"></p><p id="level-label"></p><p id="live-score"></p></div><progress id="round-progress" max="21" value="1" aria-label="Progresso"></progress>
  <div class="film-stage" id="film-stage"><div class="frame-area"><div class="frame-box" id="frame-box"><img id="frame" alt="Cena do filme a adivinhar"><button type="button" id="expand-frame" class="quiet">⛶ Ampliar</button></div><div id="frame-nav" class="frame-nav" aria-label="Frames liberados"><button class="quiet" type="button" data-frame="0" aria-pressed="true">1º frame</button><button class="quiet" type="button" data-frame="1" aria-pressed="false" disabled>2º frame</button><button class="quiet" type="button" data-frame="2" aria-pressed="false" disabled>3º frame</button></div><div class="hint-box" id="hint-box" hidden><p class="eyebrow">Dica</p><p id="hint-text"></p></div></div>
  <div id="play" class="film-play"><h2 id="question-title" tabindex="-1">Que filme é esse?</h2>
- <div id="choices" class="film-choices"></div>
+ <p id="attempt-status" class="muted" role="status" hidden></p><div id="choices" class="film-choices"></div>
  <form id="guess-form" hidden autocomplete="off"><label for="guess">Digite o nome do filme</label><input id="guess" type="text" maxlength="150" placeholder="Comece a digitar…" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false"><ul id="suggestions" role="listbox" hidden></ul><p class="muted" id="search-status" aria-live="polite"></p></form>
- <div class="help-box" id="help-box"><button id="unlock-help" class="quiet help-button" type="button"></button><p id="help-status" class="muted" role="status" hidden></p></div><div class="confirm"><button class="quiet" id="skip" type="button">Pular</button><button class="primary" id="confirm" type="button" disabled>Confirmar resposta →</button></div></div>
+ <div class="help-box" id="help-box"><button id="unlock-help" class="quiet help-button" type="button"></button><p id="help-status" class="muted" role="status" hidden></p></div><div class="confirm"><button class="quiet" id="skip" type="button" hidden>Pular</button><button class="primary" id="confirm" type="button" disabled>Confirmar resposta →</button></div></div>
  <div id="answer" class="film-answer panel" hidden><div class="verdict-line"><span class="verdict-symbol" id="verdict-symbol" aria-hidden="true"></span><p id="verdict" class="eyebrow" role="status"></p><strong id="earned-points" class="earned-points"></strong></div><div class="movie-reveal"><img id="answer-cover" alt=""><div><p class="eyebrow">O filme era</p><h2 id="reveal-title" tabindex="-1"></h2><p id="answer-year" class="subtitle"></p></div></div><p id="picked" class="muted"></p><button id="next-round" class="primary" type="button">Próxima pergunta →</button><p id="next-load-status" role="status" class="muted" hidden></p></div>
  </div>
 </section>
