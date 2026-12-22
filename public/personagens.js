@@ -144,7 +144,7 @@ export default [
       "Club 57 Nickelodeon"
     ],
     "names": [
-      "Eva",
+      "Eva García|Eva",
       "JJ",
       "Manuel",
       "Rubén",
@@ -498,7 +498,7 @@ export default [
       "Juacas Disney"
     ],
     "names": [
-      "Rafa",
+      "Rafa Smor|Rafa",
       "Billy",
       "Jojo",
       "Leila"
@@ -748,7 +748,8 @@ export default [
       "Garrett Graham",
       "John Logan",
       "Dean Di Laurentis",
-      "John Tucker"
+      "John Tucker",
+      "Allie Hayes"
     ]
   },
   {
@@ -920,7 +921,8 @@ export default [
       "Jazmín Carbajal",
       "Delfi Alzamendi",
       "Jim Medina",
-      "Yam Sánchez"
+      "Yam Sánchez",
+      "Gastón Perida|Gaston Perida"
     ]
   },
   {

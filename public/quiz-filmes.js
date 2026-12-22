@@ -1,4 +1,4 @@
-import {catalog,rounds,extraPosterIds} from "./quiz-filmes-data.js?v=2";
+import {catalog,rounds,extraPosterIds} from "./quiz-filmes-data.js?v=3";
 import {createSearch} from "./quiz-filmes-search.js?v=1";
 import {installSounds,sfx,stopSfx,animateScore,animateEntry} from "./quiz-sounds.js?v=2";
 const $=id=>document.getElementById(id);

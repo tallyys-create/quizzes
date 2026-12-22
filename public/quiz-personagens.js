@@ -1,6 +1,6 @@
 import { sfx, installSounds, stopSfx, animateScore, animateEntry } from "./quiz-sounds.js?v=2";
 installSounds();
-import shows from "./personagens.js?v=5";
+import shows from "./personagens.js?v=6";
 
 const $ = id => document.getElementById(id);
 const screens = ["welcome","question","results"];
@@ -247,7 +247,29 @@ const rounds = [
     "Charlie Spring",
     "Tao Xu",
     "Paxton Hall-Yoshida"
-  ]
+  ],
+  [19,"cabelo castanho ondulado","Allie Hayes","Hannah Wells","Ruby Bell","Elena Gilbert","Isabel Conklin","Taylor Jewel","Rory Gilmore","Kiara Carrera"],
+  [20,"olhos claros","Anne Shirley-Cuthbert","Diana Barry","Lydia Beaufort","Sarah Cameron","Cléo Sertori","Nanda Gilbert","Caroline Forbes","Quinn Fabray"],
+  [21,"olhos","Damon Salvatore","Stefan Salvatore","Klaus Mikaelson","Garrett Graham","James Beaufort","Conrad Fisher","Rafe Cameron","Jess Mariano"],
+  [22,"sorriso","Franky Andrade","Grachi","Eva García","Luna Valente","Bia Urquiza","Kally Ponce","Violetta Castillo","Julie Molina"],
+  [23,"boca","Nanno","Kitty Song Covey","Clara Oswald","Tori Vega","Devi Vishwakumar","Grachi","Kally Ponce","Daisy O'Brian"],
+  [24,"cabelo","Gastón Perida","Matteo Balsano","Simón Álvarez","León Vargas","Tomás Heredia","Manuel Gutiérrez","Christian Montero","Dante Barkin"],
+  [25,"olhos","Garrett Graham","John Logan","Dean Di Laurentis","John Tucker","Damon Salvatore","James Beaufort","Conrad Fisher","Paxton Hall-Yoshida"],
+  [26,"olhos","Elena Gilbert","Katherine Pierce","Bonnie Bennett","Caroline Forbes","Rory Gilmore","Kiara Carrera","Grachi","Ruby Bell"],
+  [27,"mão","Quinn Fabray","Santana Lopez","Rachel Berry","Mercedes Jones","Ámbar Smith","Caroline Forbes","Lydia Beaufort","Taylor Jewel"],
+  [28,"olhos","Grachi","Franky Andrade","Eva García","Julie Molina","Luna Valente","Bia Urquiza","Kally Ponce","Daisy O'Brian"],
+  [29,"boca com batom vermelho","Eva García","Violetta Castillo","Ludmila Ferro","Grachi","Franky Andrade","Roberta Pardo","Camila Torres","Kally Ponce"],
+  [30,"cabelo loiro","Rafa Smor","Bruno","Billy","Nick Nelson","Will Benjamin","JJ Maybank","Jeremiah Fisher","Léo McCartney"],
+  [31,"olhos","Julie Molina","Flynn","Kally Ponce","Grachi","Violetta Castillo","Bia Urquiza","Kiara Carrera","Bonnie Bennett"],
+  [32,"olhos","Kally Ponce","Tina Barkin","Gloria Sky","Julie Molina","Grachi","Franky Andrade","Luna Valente","Violetta Castillo"],
+  [33,"olhos","Nick Nelson","Charlie Spring","Tao Xu","Isaac Henderson","Jeremiah Fisher","Rafa Smor","JJ Maybank","Bruno"],
+  [34,"olhos","Roberta Pardo","Roberta Messi","Lupita Fernández","Alice Albuquerque","Ludmila Ferro","Violetta Castillo","Jade West","Ámbar Smith"],
+  [35,"olhos","Po","Thame","Jun","Dylan","Nano","Kuea","Lian","Sand"],
+  [36,"sorriso","Violetta Castillo","Luna Valente","Bia Urquiza","Camila Torres","Francesca","Ludmila Ferro","Kally Ponce","Julie Molina"],
+  [37,"orelha","Kuea","Lian","Khondiao","Yi","Nuer","Syn","Po","Thame"],
+  [38,"olhos","Kurt Hummel","Blaine Anderson","Finn Hudson","Nick Nelson","Charlie Spring","Damon Salvatore","Ricky Bowen","Jess Mariano"],
+  [39,"nariz","Rachel Berry","Quinn Fabray","Santana Lopez","Mercedes Jones","Tori Vega","Rory Gilmore","Elena Gilbert","Violetta Castillo"],
+  [40,"cabelo preso","Santana Lopez","Quinn Fabray","Rachel Berry","Mercedes Jones","Tori Vega","Jade West","Grachi","Kiara Carrera"]
 ].map(([id,detail,...names])=>({id,detail,options:names.map(name=>{
   const hits = catalog.filter(c=>c.name===name);
   if(hits.length!==1) throw Error("Confira o personagem "+name);
