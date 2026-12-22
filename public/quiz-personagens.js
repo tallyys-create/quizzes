@@ -255,7 +255,7 @@ const rounds = [
   [23,"boca","Nanno","Kitty Song Covey","Clara Oswald","Tori Vega","Devi Vishwakumar","Grachi","Kally Ponce","Daisy O'Brian"],
   [24,"cabelo","Gastón Perida","Matteo Balsano","Simón Álvarez","León Vargas","Tomás Heredia","Manuel Gutiérrez","Christian Montero","Dante Barkin"],
   [25,"olhos","Garrett Graham","John Logan","Dean Di Laurentis","John Tucker","Damon Salvatore","James Beaufort","Conrad Fisher","Paxton Hall-Yoshida"],
-  [26,"olhos","Elena Gilbert","Katherine Pierce","Bonnie Bennett","Caroline Forbes","Rory Gilmore","Kiara Carrera","Grachi","Ruby Bell"],
+  [26,"olhos","Elena Gilbert","Isabel Conklin","Bonnie Bennett","Caroline Forbes","Rory Gilmore","Kiara Carrera","Grachi","Ruby Bell"],
   [27,"mão","Quinn Fabray","Santana Lopez","Rachel Berry","Mercedes Jones","Ámbar Smith","Caroline Forbes","Lydia Beaufort","Taylor Jewel"],
   [28,"olhos","Grachi","Franky Andrade","Eva García","Julie Molina","Luna Valente","Bia Urquiza","Kally Ponce","Daisy O'Brian"],
   [29,"boca com batom vermelho","Eva García","Violetta Castillo","Ludmila Ferro","Grachi","Franky Andrade","Roberta Pardo","Camila Torres","Kally Ponce"],
