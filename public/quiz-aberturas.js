@@ -1,3 +1,4 @@
+import { enterDesktopFullscreen } from "./quiz-fullscreen.js?v=1";
 import { sfx, installSounds, stopSfx, animateScore, animateEntry } from "./quiz-sounds.js?v=2";
 installSounds();
 const SCORING = [
@@ -130,6 +131,7 @@ function startGame() {
   if (!registeredQuestions.length || transitioning) return;
   try { unlockAudio(); } catch {}
   sfx("start");
+  enterDesktopFullscreen();
   clearScoreCard();
   if (screen !== "welcome") {
     for (const entry of preparedRounds.values()) entry.controller.abort();

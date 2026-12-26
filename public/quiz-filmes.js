@@ -1,3 +1,4 @@
+import { enterDesktopFullscreen } from "./quiz-fullscreen.js?v=1";
 import {catalog,rounds,extraPosterIds} from "./quiz-filmes-data.js?v=3";
 import {createSearch} from "./quiz-filmes-search.js?v=1";
 import {installSounds,sfx,stopSfx,animateScore,animateEntry} from "./quiz-sounds.js?v=2";
@@ -188,7 +189,7 @@ async function displayRound(i,button){
 }
 $("start-form").addEventListener("submit",e=>{
   e.preventDefault();if(busy)return;playerName=$("player-name").value.replace(/[\p{Cc}\p{Bidi_Control}]/gu,"").replace(/\s+/g," ").trim();score=0;correctCount=0;hits=[0,0,0];index=0;stage=0;gameSerial++;prepared.clear();decoyUses.clear();
-  questions=shuffle(rounds).map(r=>({...r,options:decoys(r)}));sfx("start");displayRound(0,$("start"));
+  questions=shuffle(rounds).map(r=>({...r,options:decoys(r)}));sfx("start");enterDesktopFullscreen();displayRound(0,$("start"));
 });
 function confirmGuess(){if(busy||revealed||attemptAdvance)return;if(stage===2){if(selected)reveal(selected,selected.title)}else {const raw=$("guess").value.trim();if(raw)reveal(selected||search.resolve(raw),raw)}}
 $("confirm").onclick=confirmGuess;$("skip").onclick=()=>{if(stage===2)reveal(null,"")};

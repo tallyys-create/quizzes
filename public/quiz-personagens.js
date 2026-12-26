@@ -1,3 +1,4 @@
+import { enterDesktopFullscreen } from "./quiz-fullscreen.js?v=1";
 import { sfx, installSounds, stopSfx, animateScore, animateEntry } from "./quiz-sounds.js?v=2";
 installSounds();
 import shows from "./personagens.js?v=6";
@@ -507,6 +508,7 @@ $("start-form").onsubmit=e=>{
   if(loadingRound)return;
   correctCount=0;
   sfx("start");
+  enterDesktopFullscreen();
   startRound(0,$("start"));
 };
 $("round-count").textContent=rounds.length+" perguntas · 8 alternativas";
