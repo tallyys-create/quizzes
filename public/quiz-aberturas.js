@@ -81,7 +81,7 @@ async function loadQuiz() {
   $("start").disabled = true;
   try {
     const [data, seriesCatalogue] = await Promise.all([
-      read(new URL("perguntas.json?v=8", MEDIA), "json"),
+      read(new URL("perguntas.json?v=9", MEDIA), "json"),
       read("catalogo-series.json?v=1", "json"),
     ]);
     if (!Array.isArray(data) || !Array.isArray(seriesCatalogue)) throw new Error("Dados do catálogo indisponíveis.");

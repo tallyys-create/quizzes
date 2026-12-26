@@ -325,7 +325,7 @@
       "outer-banks",
       "dance-academy"
     ],
-    "audio": "bbeb66bfdaf5.mp3",
+    "audio": "2537bcb2844b67-v3.mp3",
     "video": "bbeb66bfdaf5.mp4",
     "audioSeconds": 30
   },
@@ -629,5 +629,126 @@
     "audio": "213412f001f9.mp3",
     "video": "213412f001f9.mp4",
     "audioSeconds": 30
+  },
+  {
+    "answerId": "shadowhunters",
+    "audio": "1caa8c97cb1f26-v3.mp3",
+    "video": "72c6189cc2247b-v3.mp4",
+    "audioSeconds": 9.665,
+    "alternatives": [
+      "the-vampire-diaries",
+      "fate-saga-winx",
+      "once-upon-a-time",
+      "supergirl",
+      "cassandra",
+      "doctor-who",
+      "chica-vampiro"
+    ],
+    "fullClip": true
+  },
+  {
+    "answerId": "thame-e-po",
+    "audio": "4f43c6ebd7c0d6-v3.mp3",
+    "video": "4601cab1d2ab59-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cutie-pie",
+      "love-stage",
+      "duang-with-you",
+      "the-next-prince",
+      "mr-fanboy",
+      "only-friends",
+      "semantic-error"
+    ]
+  },
+  {
+    "answerId": "me-encontre-em-paris",
+    "audio": "3c969e06bf4d0a-v3.mp3",
+    "video": "1bb225921372e4-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "dance-academy",
+      "glee",
+      "high-school-musical-the-series",
+      "club-57",
+      "bia",
+      "soy-luna",
+      "kallys-mashup"
+    ]
+  },
+  {
+    "answerId": "screen-queens",
+    "audio": "ea52aa4161951f-v3.mp3",
+    "video": "de512d3fd98474-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "insatiable",
+      "garota-de-fora",
+      "the-vampire-diaries",
+      "cassandra",
+      "blogueirinha-a-feia",
+      "outer-banks",
+      "com-carinho-kitty"
+    ]
+  },
+  {
+    "answerId": "malhacao-2018",
+    "audio": "9c46da042867c9-v3.mp3",
+    "video": "6a7bc929b3543d-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "malhacao-2002",
+      "rebelde-brasil",
+      "rebelde-mexico-2004",
+      "totalmente-demais",
+      "cumplices-de-um-resgate",
+      "de-volta-aos-15",
+      "juacas"
+    ]
+  },
+  {
+    "answerId": "yo-soy-frank",
+    "audio": "2d6d25cd7226d9-v3.mp3",
+    "video": "139b937654490b-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "noobes",
+      "grachi",
+      "bia",
+      "club-57",
+      "chica-vampiro",
+      "kallys-mashup",
+      "soy-luna"
+    ]
+  },
+  {
+    "answerId": "sakura-card-captor",
+    "audio": "b3e01a33876a83-v3.mp3",
+    "video": "ff57a9d0608c12-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "attack-on-titan",
+      "cavaleiros-do-zodiaco-lost-canvas",
+      "one-piece",
+      "miraculous",
+      "ever-after-high",
+      "barbie-life-in-the-dreamhouse",
+      "o-show-dos-looney-tunes"
+    ]
+  },
+  {
+    "answerId": "love-stage",
+    "audio": "c0030b62b5da34-v3.mp3",
+    "video": "0ef72ced5658f6-v3.mp4",
+    "audioSeconds": 30,
+    "alternatives": [
+      "cutie-pie",
+      "cutie-pie-2-you",
+      "thame-e-po",
+      "duang-with-you",
+      "mr-fanboy",
+      "the-next-prince",
+      "semantic-error"
+    ]
   }
 ]
